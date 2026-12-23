@@ -57,7 +57,7 @@ Klavye kısayolları: `Ctrl+1…9` sayfa seçer, `Esc` pencereyi kapatır.
 
 ```powershell
 dotnet publish GoodbyeDPI-Turkey-GUI.csproj -c Release -o dist
-iscc /DAppVersion=1.1 installer\setup.iss
+iscc /DAppVersion=1.2 installer\setup.iss
 ```
 
 Geliştirme kurulumu için (yönetici olarak):

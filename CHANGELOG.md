@@ -2,14 +2,17 @@
 
 ## Yayınlanmadı
 
+## 1.2
+
 - Kurulum klasörü izin denetimi artık yalnızca bilinen yönetici hesaplarına güveniyor.
 - Görev dosyası artık geçici klasöre yazılmıyor.
 - Hizmet geçişlerindeki yarış ve çökme hataları giderildi.
 - Klavye ve ekran okuyucu desteği eklendi, renk kontrastı iyileştirildi.
 - Hazır profillerin dışındaki parametreler arayüzde gösteriliyor.
 - Güncelleme kurulumu, hizmetin gerçekten durmasını bekliyor.
-- Sürümlere `SHA256SUMS.txt` ve kaynak kanıtı eklenecek.
+- Sürümlere `SHA256SUMS.txt` ve kaynak kanıtı eklendi.
 - Intel macOS ve Linux derleme işleri onarıldı.
+- Derlemeye, kurulu programı Windows üzerinde açıp kapatan ve profil değiştiren test eklendi.
 
 ## 1.1
 
