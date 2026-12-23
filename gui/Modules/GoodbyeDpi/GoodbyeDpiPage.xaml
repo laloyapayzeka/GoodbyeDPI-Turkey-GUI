@@ -15,11 +15,11 @@
             <!-- Sol: aç/kapat + otomatik başlatma -->
             <StackPanel Margin="0,0,32,0">
                 <ToggleButton x:Name="MainSwitch" Style="{StaticResource PowerSwitch}" HorizontalAlignment="Left"
-                              AutomationProperties.Name="GoodbyeDPI" Click="OnMainToggle" hub:Motion.Reveal="True"/>
+                              AutomationProperties.Name="GoodbyeDPI" Checked="OnMainToggle" Unchecked="OnMainToggle" hub:Motion.Reveal="True"/>
 
                 <StackPanel x:Name="AutoRow" Orientation="Horizontal" Margin="0,36,0,0" hub:Motion.Reveal="True">
                     <ToggleButton x:Name="AutoSwitch" Style="{StaticResource Switch}"
-                                  AutomationProperties.Name="Windows ile başlat" Click="OnAutoToggle"/>
+                                  AutomationProperties.Name="Windows ile başlat" Checked="OnAutoToggle" Unchecked="OnAutoToggle"/>
                     <TextBlock Text="Windows ile başlat" Style="{StaticResource RowText}" Padding="14,3,0,3"
                                Background="Transparent" Cursor="Hand" MouseLeftButtonUp="OnAutoLabelClick"/>
                 </StackPanel>

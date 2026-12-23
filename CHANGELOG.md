@@ -7,7 +7,7 @@
 - Kurulum klasörü izin denetimi artık yalnızca bilinen yönetici hesaplarına güveniyor.
 - Görev dosyası artık geçici klasöre yazılmıyor.
 - Hizmet geçişlerindeki yarış ve çökme hataları giderildi.
-- Klavye ve ekran okuyucu desteği eklendi, renk kontrastı iyileştirildi.
+- Klavye ve ekran okuyucu desteği eklendi, renk kontrastı iyileştirildi. Anahtarlar yardımcı araçlardan da çalışıyor.
 - Hazır profillerin dışındaki parametreler arayüzde gösteriliyor.
 - Güncelleme kurulumu, hizmetin gerçekten durmasını bekliyor.
 - Sürümlere `SHA256SUMS.txt` ve kaynak kanıtı eklendi.
