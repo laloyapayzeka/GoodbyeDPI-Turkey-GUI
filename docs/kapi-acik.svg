@@ -1,0 +1,330 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="baslik aciklama">
+  <title id="baslik">GoodbyeDPI paket bölme animasyonu</title>
+  <desc id="aciklama">goodbyedpi yazılı tek parça paket ortadaki denetim kapısında kırmızı uyarıyla geri döner; ardından good ve byedpi olarak ikiye ayrılıp aralıklı geçer, sağda yeniden birleşir ve yeşil nokta yanar.</desc>
+  <style>
+    /*
+      12 saniyelik dongu zamanlamasi (1s = 8.333%):
+      0.00s - 4.00s (0% - 33.33%):
+        0% - 3%      (0.00s - 0.36s): Tek parca goodbyedpi kapsulu soldan girer.
+        3% - 16.5%   (0.36s - 1.98s): Kapsul ortadaki denetim kapisina (x=600) ulasir.
+        16.5% - 24%  (1.98s - 2.88s): Kapi paketi okur, kirmiziya (#FF5C4D) doner.
+        18.5% - 29%  (2.22s - 3.48s): Paket geri seker ve soner.
+        30%          (3.60s):         Kapi yeniden sakin hale doner.
+      4.00s - 10.00s (33.33% - 83.33%):
+        33.33% - 41% (4.00s - 4.92s): Paket yeniden soldan gelip kapidan once (x=310) duraklar.
+        41% - 47%    (4.92s - 5.64s): good ve byedpi parcalarina ayrilir; cerceveler cakismadan belirir.
+        47% - 55%    (5.64s - 6.60s): byedpi kapidan gecer; kapi sakin kalir.
+        55% - 63%    (6.60s - 7.56s): good aralikli olarak kapidan gecer; kapi sakin kalir.
+        63% - 75%    (7.56s - 9.00s): Parcalar sagda (x=900) yan yana gelip goodbyedpi olarak birlesir.
+        77% - 81%    (9.24s - 9.72s): Birlesik kapsulde yesil (#4ADE80) nokta yanar.
+      10.00s - 12.00s (83.33% - 100%):
+        81% - 91%    (9.72s - 10.92s): Birlesik ad ve yesil nokta sabit durur.
+        91% - 98%    (10.92s - 11.76s): Yumusakca soner.
+        98% - 100%   (11.76s - 12.00s): Bos bekleme; son kare ilk kareyle aynidir.
+    */
+
+    .pill {
+      fill: none;
+      stroke: #09090A;
+      stroke-width: 1.5;
+    }
+
+    .label {
+      fill: #09090A;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 27px;
+      font-weight: 400;
+      text-anchor: middle;
+    }
+
+    .gate-line,
+    .gate-tick {
+      fill: none;
+      stroke: #09090A;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      animation: gate-state 12s linear infinite;
+    }
+
+    .gate-dot {
+      fill: #09090A;
+      animation: gate-dot-state 12s linear infinite;
+    }
+
+    .gate-scan {
+      fill: none;
+      stroke: #09090A;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      animation: gate-scan-move 12s ease-in-out infinite;
+    }
+
+    .gate-alert {
+      fill: none;
+      stroke: #FF5C4D;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      animation: gate-alert-anim 12s linear infinite;
+    }
+
+    .whole-group {
+      animation: whole-move 12s linear infinite;
+    }
+
+    .whole-pill {
+      animation: whole-pill-anim 12s linear infinite;
+    }
+
+    .whole-text {
+      animation: whole-text-anim 12s linear infinite;
+    }
+
+    .good-group {
+      animation: good-move 12s linear infinite;
+    }
+
+    .byedpi-group {
+      animation: byedpi-move 12s linear infinite;
+    }
+
+    .piece-pill {
+      animation: piece-pill-anim 12s linear infinite;
+    }
+
+    .piece-text {
+      animation: piece-text-anim 12s linear infinite;
+    }
+
+    .merged-pill {
+      animation: merged-pill-anim 12s linear infinite;
+    }
+
+    .merged-text {
+      animation: merged-text-anim 12s linear infinite;
+    }
+
+    .green-dot {
+      fill: #4ADE80;
+      transform-origin: 0 0;
+      animation: green-dot-anim 12s linear infinite;
+    }
+
+    .green-halo {
+      fill: none;
+      stroke: #4ADE80;
+      stroke-width: 1.5;
+      transform-origin: 0 0;
+      animation: green-halo-anim 12s linear infinite;
+    }
+
+    @keyframes gate-state {
+      0%, 16% { stroke: #09090A; opacity: 0.24; }
+      17.5%, 24% { stroke: #FF5C4D; opacity: 0.92; }
+      30%, 100% { stroke: #09090A; opacity: 0.24; }
+    }
+
+    @keyframes gate-dot-state {
+      0%, 16% { fill: #09090A; opacity: 0.32; }
+      17.5%, 24% { fill: #FF5C4D; opacity: 1; }
+      30%, 100% { fill: #09090A; opacity: 0.32; }
+    }
+
+    @keyframes gate-scan-move {
+      0% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
+      16% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
+      17.5% { transform: translateY(210px); stroke: #FF5C4D; opacity: 1; }
+      24% { transform: translateY(210px); stroke: #FF5C4D; opacity: 1; }
+      30% { transform: translateY(298px); stroke: #09090A; opacity: 0.55; }
+      44% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
+      55% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
+      59% { transform: translateY(276px); stroke: #09090A; opacity: 0.55; }
+      63% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
+      77% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
+      89% { transform: translateY(298px); stroke: #09090A; opacity: 0.55; }
+      100% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
+    }
+
+    @keyframes gate-alert-anim {
+      0%, 16.2% { opacity: 0; }
+      17.5% { opacity: 1; }
+      23.5% { opacity: 0.85; }
+      28%, 100% { opacity: 0; }
+    }
+
+    @keyframes whole-move {
+      0% { transform: translateX(130px); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+      16.5% { transform: translateX(484px); animation-timing-function: linear; }
+      18.5% { transform: translateX(484px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      29% { transform: translateX(276px); animation-timing-function: step-end; }
+      33.33% { transform: translateX(130px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      41% { transform: translateX(310px); animation-timing-function: step-end; }
+      45%, 100% { transform: translateX(130px); }
+    }
+
+    @keyframes whole-pill-anim {
+      0% { opacity: 0; stroke: #09090A; }
+      3%, 16% { opacity: 1; stroke: #09090A; }
+      17.5% { opacity: 1; stroke: #FF5C4D; }
+      24% { opacity: 0.85; stroke: #FF5C4D; }
+      29% { opacity: 0; stroke: #FF5C4D; }
+      33.33% { opacity: 0; stroke: #09090A; }
+      36%, 41% { opacity: 1; stroke: #09090A; }
+      44%, 100% { opacity: 0; stroke: #09090A; }
+    }
+
+    @keyframes whole-text-anim {
+      0% { opacity: 0; }
+      3%, 23% { opacity: 1; }
+      29%, 33.33% { opacity: 0; }
+      36% { opacity: 1; }
+      40.9% { opacity: 1; animation-timing-function: step-end; }
+      41%, 100% { opacity: 0; }
+    }
+
+    @keyframes good-move {
+      0%, 41% { transform: translateX(262px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      44% { transform: translateX(224px); animation-timing-function: ease-out; }
+      47% { transform: translateX(214px); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
+      55% { transform: translateX(340px); animation-timing-function: linear; }
+      63% { transform: translateX(600px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      70% { transform: translateX(792px); animation-timing-function: linear; }
+      71.5% { transform: translateX(795px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      75% { transform: translateX(836px); animation-timing-function: step-end; }
+      76%, 100% { transform: translateX(262px); }
+    }
+
+    @keyframes byedpi-move {
+      0%, 41% { transform: translateX(342px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      44% { transform: translateX(386px); animation-timing-function: ease-out; }
+      47% { transform: translateX(406px); animation-timing-function: cubic-bezier(0.35, 0, 0.9, 1); }
+      55% { transform: translateX(600px); animation-timing-function: linear; }
+      63% { transform: translateX(850px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      70% { transform: translateX(958px); animation-timing-function: linear; }
+      71.5% { transform: translateX(955px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      75% { transform: translateX(916px); animation-timing-function: step-end; }
+      76%, 100% { transform: translateX(342px); }
+    }
+
+    @keyframes piece-pill-anim {
+      0%, 44.5% { opacity: 0; }
+      47%, 70% { opacity: 1; }
+      71.5%, 100% { opacity: 0; }
+    }
+
+    @keyframes piece-text-anim {
+      0% { opacity: 0; animation-timing-function: step-end; }
+      41% { opacity: 1; animation-timing-function: step-end; }
+      75%, 100% { opacity: 0; }
+    }
+
+    @keyframes merged-pill-anim {
+      0%, 73.5% { opacity: 0; }
+      76.5%, 91% { opacity: 1; animation-timing-function: ease-in-out; }
+      98%, 100% { opacity: 0; }
+    }
+
+    @keyframes merged-text-anim {
+      0% { opacity: 0; animation-timing-function: step-end; }
+      75% { opacity: 1; animation-timing-function: linear; }
+      91% { opacity: 1; animation-timing-function: ease-in-out; }
+      98%, 100% { opacity: 0; }
+    }
+
+    @keyframes green-dot-anim {
+      0%, 77% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      81% { opacity: 1; transform: scale(1); animation-timing-function: linear; }
+      91% { opacity: 1; transform: scale(1); animation-timing-function: ease-in-out; }
+      98% { opacity: 0; transform: scale(0.85); animation-timing-function: step-end; }
+      100% { opacity: 0; transform: scale(0.4); }
+    }
+
+    @keyframes green-halo-anim {
+      0%, 77.5% { opacity: 0; transform: scale(1); animation-timing-function: ease-out; }
+      79.5% { opacity: 0.45; transform: scale(1.4); animation-timing-function: ease-out; }
+      85% { opacity: 0; transform: scale(2.4); animation-timing-function: step-end; }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .whole-group,
+      .whole-pill,
+      .whole-text,
+      .good-group,
+      .byedpi-group,
+      .piece-pill,
+      .piece-text,
+      .gate-alert,
+      .green-halo {
+        animation: none;
+        opacity: 0;
+      }
+
+      .gate-line,
+      .gate-tick {
+        animation: none;
+        stroke: #09090A;
+        opacity: 0.24;
+      }
+
+      .gate-dot {
+        animation: none;
+        fill: #09090A;
+        opacity: 0.32;
+      }
+
+      .gate-scan {
+        animation: none;
+        stroke: #09090A;
+        opacity: 0.55;
+        transform: translateY(210px);
+      }
+
+      .merged-pill,
+      .merged-text {
+        animation: none;
+        opacity: 1;
+      }
+
+      .green-dot {
+        animation: none;
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+
+  <g transform="translate(600, 0)">
+    <circle class="gate-dot" cx="0" cy="54" r="3" />
+    <line class="gate-tick" x1="-8" y1="72" x2="8" y2="72" />
+    <line class="gate-line" x1="0" y1="72" x2="0" y2="348" />
+    <line class="gate-tick" x1="-8" y1="348" x2="8" y2="348" />
+    <line class="gate-scan" x1="0" y1="-26" x2="0" y2="26" />
+    <line class="gate-alert" x1="0" y1="178" x2="0" y2="242" />
+  </g>
+
+  <g transform="translate(0, 210)">
+    <g class="whole-group">
+      <rect class="pill whole-pill" x="-116" y="-32" width="232" height="64" rx="32" />
+      <text class="label whole-text" x="0" y="7" textLength="160" lengthAdjust="spacing">goodbyedpi</text>
+    </g>
+
+    <g class="good-group">
+      <rect class="pill piece-pill" x="-68" y="-32" width="136" height="64" rx="32" />
+      <text class="label piece-text" x="0" y="7" textLength="64" lengthAdjust="spacing">good</text>
+    </g>
+
+    <g class="byedpi-group">
+      <rect class="pill piece-pill" x="-84" y="-32" width="168" height="64" rx="32" />
+      <text class="label piece-text" x="0" y="7" textLength="96" lengthAdjust="spacing">byedpi</text>
+    </g>
+
+    <g transform="translate(900, 0)">
+      <rect class="pill merged-pill" x="-134" y="-32" width="268" height="64" rx="32" />
+      <text class="label merged-text" x="-16" y="7" textLength="160" lengthAdjust="spacing">goodbyedpi</text>
+      <g transform="translate(102, 0)">
+        <circle class="green-halo" cx="0" cy="0" r="5.5" />
+        <circle class="green-dot" cx="0" cy="0" r="5.5" />
+      </g>
+    </g>
+  </g>
+</svg>

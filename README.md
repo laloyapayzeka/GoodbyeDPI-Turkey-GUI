@@ -1,86 +1,51 @@
-# GoodbyeDPI-Turkey Arayüz
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/kapi-koyu.svg"><img src="docs/kapi-acik.svg" alt="Bütün paket kapıdan geri döner; ikiye bölünen paket geçer ve birleşir" width="100%"></picture></p>
 
-[![Sürüm](https://img.shields.io/github/v/release/arnoldgodsx/GoodbyeDPI-Turkey-GUI?label=s%C3%BCr%C3%BCm)](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest)
-[![Lisans](https://img.shields.io/badge/lisans-Apache%202.0-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey.svg)](#sistem-gereksinimleri)
-
-**GoodbyeDPI'ı komut dosyalarıyla uğraşmadan, tek tıkla açıp kapatın.**
-
-Bu proje, [cagritaskn/GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey)'in arayüzlü bir koludur.
-GoodbyeDPI; Discord gibi erişimi engellenen site ve uygulamalara **VPN kullanmadan ve internetinizi
-yavaşlatmadan** girmenizi sağlar. Orijinal sürümde hizmeti kurmak, profil değiştirmek ya da kaldırmak için
-`.cmd` dosyalarını yönetici olarak çalıştırmak gerekir. Bu sürümde aynı işleri sade bir pencereden yaparsınız.
+<h1 align="center">GoodbyeDPI-Turkey GUI</h1>
 
 <p align="center">
-  <a href="https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe">
-    <b>⬇ Kurulum dosyasını indir (v1.1)</b>
-  </a>
+  <b>Adını okuyamayan görevli seni durduramaz.</b><br>
+  <a href="https://github.com/cagritaskn/GoodbyeDPI-Turkey">GoodbyeDPI-Turkey</a> hizmetini <code>.cmd</code> betikleriyle uğraşmadan tek pencereden yöneten Windows arayüzü.
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe"><strong>GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe indir</strong></a><br>
+  <sub>Windows 10 (1903+) veya Windows 11 (64/32 bit), yönetici hesabı ve .NET Framework 4.8 gerekir (bu Windows sürümlerinde hazır gelir; yoksa kurulum indirme sayfasına yönlendirir).</sub>
+</p>
 
-## İçindekiler
+<p align="center">
+  <a href="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases/latest"><img src="https://img.shields.io/github/v/release/laloyapayzeka/GoodbyeDPI-Turkey-GUI?label=s%C3%BCr%C3%BCm" alt="Sürüm"></a>
+  <a href="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/actions/workflows/gui.yml"><img src="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/actions/workflows/gui.yml/badge.svg" alt="Build GUI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-Apache%202.0-blue.svg" alt="Lisans"></a>
+</p>
 
-- [Neler yapabilir?](#neler-yapabilir)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Hangi profili seçmeliyim?](#hangi-profili-seçmeliyim)
-- [Sık sorulan sorular](#sık-sorulan-sorular)
-- [Kaldırma](#kaldırma)
-- [Nasıl çalışır?](#nasıl-çalışır)
-- [Kaynaktan derleme](#kaynaktan-derleme)
-- [Kod imzalama politikası](#kod-imzalama-politikası)
-- [Gizlilik](#gizlilik)
-- [Teşekkür ve lisans](#teşekkür-ve-lisans)
+## Kapıda ne oluyor?
 
-## Neler yapabilir?
+İnternet trafiğiniz bir kapıdan geçer; orada her paketin etiketini okuyan bir görevli bekler. Listesinde yasaklı bir isim görürse bütün paketi kapıdan geri çevirir. GoodbyeDPI o etiketi ikiye bölüp ayrı ayrı gönderir. Görevli yarım parçalarda aradığı ismi bulamaz ve yolu açar. Parçalar kapının ötesinde yeniden birleşir. Seçili profile göre bunu paket parçalama, düşük TTL değerli sahte paketler ve gerekirse DNS yönlendirmeyle yapar.
 
-| | |
-|---|---|
-| **Tek tıkla aç / kapat** | Büyük güç düğmesiyle GoodbyeDPI'ı anında başlatıp durdurursunuz. |
-| **7 hazır profil** | Orijinal projedeki standart ve Superonline alternatif yöntemlerinin hepsi hazır; birinden diğerine tek tıkla geçilir. |
-| **Windows ile başlat** | İsterseniz GoodbyeDPI bilgisayar açılınca kendiliğinden çalışır. |
-| **Açık kalması gerekmez** | GoodbyeDPI bir Windows hizmeti olarak çalışır; ayarı yapıp pencereyi kapatabilirsiniz. Arka planda bekleyen program ya da bildirim alanı simgesi yoktur. |
-| **Hafif** | Kurulum dosyası birkaç MB; Windows'ta hazır gelen .NET Framework 4.8 kullanılır, ek bir şey indirilmez. |
-| **Temiz kaldırma** | Program kaldırılınca GoodbyeDPI hizmeti, WinDivert sürücüsü ve zamanlanmış görevler de silinir. |
-| **Eski kurulumla uyumlu** | `.cmd` dosyalarıyla daha önce hizmet kurduysanız program onu tanır, seçili profili gösterir ve kendi kopyasına taşır. |
+```text
+[goodbyedpi]  ->  | kapı |  ->  geri
+[good]        ->  | kapı |  ->  geçti  \
+[byedpi]      ->  | kapı |  ->  geçti  /  ->  birleşti: [goodbyedpi]
+```
 
-## Kurulum
+**Ne değildir?**
 
-1. **[GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe)** dosyasını indirin.
-2. Dosyayı çalıştırın ve kurulum sihirbazındaki adımları izleyin.
-   - Program `C:\Program Files\GoodbyeDPI-Turkey` klasörüne kurulur.
-   - Masaüstüne ve Başlat menüsüne **GoodbyeDPI-Turkey** kısayolu eklenir.
-3. Kurulumun son ekranında programı başlatın. Hepsi bu kadar.
-
-> [!NOTE]
-> Kurulum dosyası dijital olarak imzalı olmadığı için Windows SmartScreen *"Windows bilgisayarınızı korudu"*
-> uyarısı gösterebilir. **Ek bilgi → Yine de çalıştır** ile devam edebilirsiniz.
-
-### Sistem gereksinimleri
-
-- Windows 10 (1903 ve sonrası) veya Windows 11, 64 ya da 32 bit
-- Yönetici hesabı (GoodbyeDPI bir Windows hizmeti olarak çalışır)
-- .NET Framework 4.8 (bu Windows sürümlerinde zaten yüklüdür; yoksa kurulum sizi indirme sayfasına yönlendirir)
+- **VPN değildir:** Trafiğinizi başka bir sunucudan geçirmez.
+- **Gizlemez, şifrelemez:** IP adresinizi saklamaz ve bağlantıya ek şifreleme katmanı eklemez.
+- **Garanti vermez:** Her internet sağlayıcısında veya her sitede çalışmayabilir; TTL kullanan profiller bazı siteleri yavaşlatabilir.
 
 ## Kullanım
 
-Programda tek bir sayfa var; tüm ayarlar burada.
+<p align="center"><img src="docs/arayuz.png" alt="GoodbyeDPI-Turkey GUI arayüzü" width="760"></p>
 
-- **Güç düğmesi:** GoodbyeDPI'ı açar ya da kapatır. İşlem sürerken düğme yavaşça yanıp söner;
-  birkaç saniye içinde açık (dolu) ya da kapalı (boş) duruma geçer.
-- **Windows ile başlat:** Açıksa GoodbyeDPI hizmeti bilgisayar her açıldığında kendiliğinden çalışır.
-  Programı açmanıza gerek kalmaz.
-- **Profil:** Sağdaki listeden yöntemi seçin. GoodbyeDPI çalışırken profil değiştirirseniz yeni ayarla
-  hemen yeniden başlatılır. Bir hata olursa açıklaması düğmenin altında kırmızı yazıyla görünür.
+1. **Kurun:** Kurulum dosyasını çalıştırın (`C:\Program Files\GoodbyeDPI-Turkey` klasörüne kurulur; Başlat menüsüne kaldırıcıyla birlikte ve seçiliyse masaüstüne kısayol eklenir).
+2. **Başlatın:** Programı açın, bir profil seçip güç düğmesine basın. İsterseniz **Windows ile başlat** anahtarını açın.
+3. **Kapatın:** Pencereyi kapatmak yalnızca arayüzü kapatır; `GoodbyeDPI` hizmeti çalışmayı sürdürür. Durdurmak için arayüzü yeniden açıp güç düğmesine basın.
 
-> [!TIP]
-> Pencereyi kapatmak (sağ üstteki ✕ ya da `Esc`) yalnızca arayüzü kapatır. GoodbyeDPI açıksa çalışmaya devam eder;
-> kapatmak için programı yeniden açıp güç düğmesine basın. İlk açılıştan sonra yönetici izni (UAC) tekrar sorulmaz.
+## Profiller
 
-## Hangi profili seçmeliyim?
-
-Önce **Standart** profili deneyin. Çoğu internet sağlayıcısında yeterlidir. Çalışmazsa sırayla alternatifleri deneyin.
+**Standart** ile başlayın; çoğu bağlantıda yeterlidir. Superonline'daysanız **Alternatif 1**'den itibaren sırayla deneyin.<br>
+Siteler yavaş açılıyor ya da hiç açılmıyorsa TTL içermeyen **Alternatif 2** ya da **Alternatif 4**'e geçin.
 
 | Profil | GoodbyeDPI parametreleri | DNS | Ne zaman? |
 |---|---|---|---|
@@ -92,150 +57,115 @@ Programda tek bir sayfa var; tüm ayarlar burada.
 | Alternatif 5 | `-9` | Yandex DNS (otomatik) | Superonline |
 | Alternatif 6 | `-9` | Windows ayarı | Superonline |
 
-- **"Yandex DNS (otomatik)"** yazan profillerde DNS ayarı yapmanıza gerek yoktur. DNS sorguları GoodbyeDPI
-  tarafından Yandex DNS'e (77.88.8.8, port 1253) yönlendirilir.
-- **"Windows ayarı"** yazan profillerde (Alternatif 1, 2 ve 6) Windows'un ağ ayarlarından DNS'i kendiniz
-  değiştirmelisiniz. Örneğin Yandex `77.88.8.8 / 77.88.8.1` ya da Cloudflare `1.1.1.1 / 1.0.0.1` kullanabilirsiniz.
-- Bazı siteler **yavaş açılıyor ya da hiç açılmıyorsa** TTL ayarı içermeyen **Alternatif 2** veya **Alternatif 4**'ü deneyin.
+- **Yandex DNS (otomatik):** DNS sorguları GoodbyeDPI tarafından Yandex DNS'e (IPv4 `77.88.8.8`, IPv6 `2a02:6b8::feed:0ff`, port `1253`) yönlendirilir; ayrıca DNS ayarı gerekmez.
+- **Windows ayarı (Alternatif 1, 2, 6):** Windows ağ ayarlarından DNS'i kendiniz belirleyin (örneğin Yandex `77.88.8.8 / 77.88.8.1` veya Cloudflare `1.1.1.1 / 1.0.0.1`).
+- Profiller, orijinal projedeki `service_install_dnsredir_turkey*.cmd` betikleriyle birebir aynı parametreleri kullanır. Farklı parametrelerle daha önce kurulmuş bir hizmet varsa hazır profillerden hiçbiri seçili görünmez.
 
-Profiller, orijinal projedeki `service_install_dnsredir_turkey*.cmd` dosyalarıyla birebir aynı parametreleri kullanır.
+## Güvenlik ve doğrulama
 
-## Sık sorulan sorular
+> [!WARNING]
+> **v1.0 geri çekildi:** `v1.0` paketindeki 64 bit `goodbyedpi.exe` dosyasının virüslü olduğu tespit edildi. `v1.0` kurduysanız hemen `v1.1` sürümünü kurun ve sisteminizde tam antivirüs taraması yapın.
+
+Kurulum dosyası şu an dijital olarak imzalı **değildir**; bu nedenle Windows SmartScreen uyarısı çıkabilir. Artık derleme süreci paketteki motor dosyalarının SHA-256 değerlerini denetler. Kurulumu çalıştırmadan önce indirdiğiniz dosyanın özetini kontrol edin:
+
+```powershell
+Get-FileHash .\GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe -Algorithm SHA256
+```
+
+Beklenen `v1.1` SHA-256 değeri:
+
+```text
+8bfb46c6b3e204889d79ac79350f5801ff49da386e4969a13803bc251e11fe03
+```
+
+**Yönetici ve SYSTEM yetkisi neden gerekli?** `GoodbyeDPI` Windows hizmeti ve `WinDivert` çekirdek sürücüsü ağ paketlerini işlemek için `SYSTEM` yetkisiyle çalışır. Hizmeti kurmak, başlatmak ve değiştirmek yönetici izni ister.
 
 <details>
-<summary><b>Bu bir VPN mi? İnternetimi yavaşlatır mı?</b></summary>
+<summary><b>Her açılışta UAC penceresi neden çıkmıyor?</b></summary>
 
-Hayır. GoodbyeDPI trafiğinizi başka bir sunucuya yönlendirmez. Yalnızca internet sağlayıcısının "Derin Paket
-İnceleme" (DPI) sistemini şaşırtacak şekilde paketleri düzenler. Hız ve oyunlardaki gecikme (ping) değişmez.
+Her açılışta UAC penceresi çıkmaması için program, yalnızca yöneticilerin yazabildiği `Program Files` klasöründen çalışırken Görev Zamanlayıcı'ya `GoodbyeDPI-Turkey GUI` görevini kaydeder (`gui/Core/Elevation.cs`). Kısayol normal yetkiyle `GoodbyeDPI-Turkey-GUI.exe`'yi açar; program bu görevi tetikleyip yönetici kopyayı başlatır. Klasör yönetici dışına yazılabilir durumdaysa görev kurulmaz, varsa silinir ve UAC her açılışta sorulur. Bu yüzden kurulum klasörü seçimi kapalıdır.
+</details>
+
+## Sorun giderme
+
+<details>
+<summary><b>Antivirüs programım uyarı veriyor</b></summary>
+
+Önce indirdiğiniz kurulum dosyasının SHA-256 değerini [Güvenlik ve doğrulama](#güvenlik-ve-doğrulama) bölümündeki değerle karşılaştırın. Değer uyuşmuyorsa dosyayı çalıştırmadan silin ve tam tarama yapın. Değer uyuşuyorsa uyarının nedeni muhtemelen ağ paketlerine erişen `WinDivert.dll` ve `WinDivert64.sys` sürücüleridir; hem GoodbyeDPI hem de [WinDivert](https://github.com/basil00/WinDivert) açık kaynaklıdır.
 </details>
 
 <details>
-<summary><b>Kaspersky kullanıyorum, çalışmıyor.</b></summary>
+<summary><b>Kaspersky kullanıyorum, çalışmıyor</b></summary>
 
-Kaspersky, GoodbyeDPI'ın kullandığı WinDivert sürücüsünü engeller. Devre dışı bırakmak ya da dışlamalara eklemek
-genellikle yetmez. GoodbyeDPI'ı kullanmak için Kaspersky'yi tamamen kaldırmanız gerekir. Windows Defender
-yeterli bir koruma sağlar.
+Kaspersky, `WinDivert` sürücüsünü engeller. Devre dışı bırakmak veya dışlama eklemek genellikle yetmez; GoodbyeDPI'ı kullanmak için Kaspersky'yi kaldırmak gerekir.
 </details>
 
 <details>
-<summary><b>Antivirüs programım virüs uyarısı veriyor.</b></summary>
+<summary><b>"GoodbyeDPI açıldı ama hemen kapandı" hatası alıyorum</b></summary>
 
-`WinDivert.dll` ve `WinDivert64.sys` ağ paketlerine eriştiği için bazı antivirüs programları bunları yanlışlıkla
-zararlı olarak işaretleyebilir. Hem GoodbyeDPI hem de [WinDivert](https://github.com/basil00/WinDivert) açık
-kaynaklıdır, kodlarını inceleyebilirsiniz. Gerekirse kurulum klasörünü (`C:\Program Files\GoodbyeDPI-Turkey`)
-antivirüsünüzün dışlamalarına ekleyin.
+Seçili profil bağlantınızda çalışmıyor ya da `WinDivert` sürücüsü başka bir program tarafından kullanılıyor olabilir. Başka bir profil seçip deneyin. Elle açılmış `goodbyedpi.exe` süreçleri otomatik kapatılır; ancak `WinDivert` kullanan başka bir hizmet veya ağ yazılımı çalışıyorsa önce onu durdurun.
 </details>
 
 <details>
-<summary><b>"GoodbyeDPI açıldı ama hemen kapandı" hatası alıyorum.</b></summary>
+<summary><b>Discord tarayıcıda açılıyor ama uygulama "update failed" diyor</b></summary>
 
-Seçili profil bağlantınızda çalışmıyor ya da WinDivert sürücüsü başka bir program tarafından kullanılıyor
-olabilir. Başka bir profil seçip tekrar deneyin. Bilgisayarınızda GoodbyeDPI'ın başka bir kopyası (ör. eski bir
-ZIP klasörü) çalışıyorsa önce onu kaldırın.
+Genellikle Superonline fiber hatlarda görülür. Alternatif profilleri sırayla deneyin ve her denemeden sonra Discord'u tamamen kapatıp yeniden açın. Sorun sürerse [orijinal rehberdeki](GOODBYEDPI.md#superonline-alternatif-yöntemler) ek yöntemlere bakın.
 </details>
 
 <details>
-<summary><b>Discord tarayıcıda açılıyor ama uygulama "update failed" diyor.</b></summary>
+<summary><b>Daha önce .cmd dosyalarıyla hizmet kurmuştum</b></summary>
 
-Bu genellikle Superonline fiber hatlarda görülür. Alternatif profilleri sırayla deneyin ve her denemeden sonra
-Discord'u tamamen kapatıp yeniden açın. Sorun sürerse [orijinal rehberdeki](GOODBYEDPI.md#superonline-alternatif-yöntemler)
-ek yöntemlere bakın.
-</details>
-
-<details>
-<summary><b>Daha önce .cmd dosyalarıyla kurulum yapmıştım. Ne yapmalıyım?</b></summary>
-
-Hiçbir şey yapmanıza gerek yok. Program mevcut `GoodbyeDPI` hizmetini tanır ve seçili profili gösterir. Hizmeti
-kendi klasöründeki GoodbyeDPI kopyasına yönlendirir; yeni yol bir sonraki başlatmada geçerli olur. Sonrasında eski
-ZIP klasörünü silebilirsiniz.
+Program mevcut `GoodbyeDPI` hizmetini tanır (standart dışındaki parametrelerde hazır profillerden hiçbiri seçili görünmez) ve hizmet yolunu kendi kopyasına yönlendirir. Yeni yol, hizmetin bir sonraki başlatmasında geçerli olur; eski ZIP klasörünü ancak hizmeti kapatıp yeniden başlattıktan (veya profil değiştirdikten) sonra silebilirsiniz.
 </details>
 
 <details>
 <summary><b>DNS ayarlarımı eski haline nasıl getiririm?</b></summary>
 
-Programı kaldırmak GoodbyeDPI'ı tamamen siler. Windows'ta DNS'i elle değiştirdiyseniz onu da geri almak için
-[GoodbyeDPI-Turkey Doğru Şekilde Kaldırma Rehberi](REVERT.md)'ni izleyin.
+Programı kaldırmak GoodbyeDPI'ı siler. Windows'ta DNS'i elle değiştirdiyseniz geri almak için [Kaldırma Rehberi](REVERT.md#dns-atamasını-geri-almak) adımlarını izleyin.
 </details>
 
 ## Kaldırma
 
-**Ayarlar → Uygulamalar → Yüklü uygulamalar → GoodbyeDPI-Turkey → Kaldır** yolunu izleyin.
-Kaldırıcı programı kapatır ve şunları siler:
+**Ayarlar → Uygulamalar → Yüklü uygulamalar → GoodbyeDPI-Turkey → Kaldır** yolunu izleyin. Kaldırıcı arayüzü kapatır; `GoodbyeDPI` hizmetini, `WinDivert` sürücüsünü, zamanlanmış görevleri (`GoodbyeDPI-Turkey GUI` ve eski `Autostart`) ve program dosyalarını siler. Ayrıntılı adımlar ve DNS sıfırlama için [REVERT.md](REVERT.md) dosyasına bakın.
 
-- `GoodbyeDPI` Windows hizmetini
-- `WinDivert` sürücüsünü
-- Programın zamanlanmış görevini (`GoodbyeDPI-Turkey GUI`)
-- Program dosyalarını ve kısayolları
+## Gizlilik
 
-## Nasıl çalışır?
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-Arayüz, GoodbyeDPI'ı orijinal `.cmd` dosyalarının yaptığı gibi **`GoodbyeDPI` adlı bir Windows hizmeti** olarak
-kurar ve yönetir. Açma, kapatma ve profil değiştirme işlemleri bu hizmet üzerinden yapılır. GoodbyeDPI'ın
-kendisi (`goodbyedpi.exe` ve WinDivert) orijinal Türkiye sürümüyle aynıdır ve programın kurulu olduğu klasördeki
-`engine\goodbyedpi\` altında durur.
+Program kullanım verisi, kişisel bilgi veya istatistik toplamaz. Tek ağ etkisi GoodbyeDPI'ın kendi işlevidir: "Yandex DNS (otomatik)" profillerinden birini seçerseniz DNS sorgularınız Yandex DNS'e (IPv4 `77.88.8.8`, IPv6 `2a02:6b8::feed:0ff`, port `1253`) yönlendirilir. Bu davranış [profil tablosunda](#profiller) belirtilmiştir ve "Windows ayarı" profilleriyle kapatılabilir.
 
-Hizmeti yönetmek yönetici yetkisi gerektirir. Her açılışta UAC penceresiyle uğraşmamak için program ilk açılışta
-Görev Zamanlayıcı'ya "en yüksek yetkiyle" çalışan bir `GoodbyeDPI-Turkey GUI` görevi ekler ve kısayol programı bu görev üzerinden
-açar.
+## Geliştirme
 
-## Kaynaktan derleme
+Bu depo yalnızca `gui/` altındaki Windows arayüzünü geliştirir; `src/`, `windows/` ve `macos/` klasörleri üst proje `cagritaskn/GoodbyeDPI-Turkey`'den korunmuştur.
 
-```
-.
-├── gui/          Windows arayüzü (C#, WPF, .NET Framework 4.8)
-│   ├── installer/   Kurulum betiği (Inno Setup)
-│   └── engine/      Arayüzle birlikte dağıtılan GoodbyeDPI paketi
-├── src/          GoodbyeDPI kaynak kodu (C)
-├── windows/      Orijinal .cmd komut dosyaları
-└── macos/        macOS desteği
-```
+- Derleme, klasör yapısı ve sürüm çıkarma: [gui/README.md](gui/README.md)
+- Katkı rehberi: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Güvenlik bildirimi: [SECURITY.md](SECURITY.md)
+- Sürüm geçmişi: [CHANGELOG.md](CHANGELOG.md)
 
-Arayüzün nasıl derleneceği ve kurulum dosyasının nasıl üretileceği [`gui/README.md`](gui/README.md) dosyasında
-anlatılıyor. Kısaca:
-
-```
-cd gui
-dotnet publish GoodbyeDPI-Turkey-GUI.csproj -c Release -o dist
-iscc installer\setup.iss
-```
-
-Her sürümün kurulum dosyası GitHub Actions'taki **Build GUI** iş akışı tarafından derlenip
-[Releases](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases) sayfasına eklenir.
+Kurulum dosyaları GitHub Actions üzerindeki **Build GUI** iş akışıyla derlenip [Releases](https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases) sayfasına eklenir.
 
 ## Kod imzalama politikası
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-Kurulum dosyaları ve program, yalnızca bu repodaki kaynak koddan GitHub Actions üzerinde derlendikten sonra
-imzalanır. Her imzalama isteği aşağıdaki onaylayıcı tarafından elle onaylanır.
+**Durum:** Kod imzalama henüz devrede değildir; aşağıdaki politika imzalama etkinleştirildiğinde geçerli olacaktır.
+
+İmzalama devreye girdiğinde yalnızca bu repodaki `gui/` kaynak kodundan GitHub Actions üzerinde derlenen arayüz ve kurulum dosyaları imzalanır; her imzalama isteği onaylayıcı tarafından elle onaylanır. Paketteki `goodbyedpi.exe` ve `WinDivert` motor dosyaları üst projeden hazır olarak gelir (`gui/engine/goodbyedpi/`).
 
 | Rol | Kişi |
 |---|---|
-| Katkıcılar ve gözden geçirenler (Committers and reviewers) | [arnoldgodsx](https://github.com/arnoldgodsx) |
-| Onaylayıcılar (Approvers) | [arnoldgodsx](https://github.com/arnoldgodsx) |
-
-## Gizlilik
-
-This program will not transfer any information to other networked systems unless specifically requested by the
-user or the person installing or operating it.
-
-Program hiçbir kullanım verisi, kişisel bilgi ya da istatistik toplamaz ve hiçbir sunucuya göndermez. Tek ağ
-etkisi GoodbyeDPI'ın kendi işlevidir: "Yandex DNS (otomatik)" yazan profillerden birini seçerseniz DNS
-sorgularınız Yandex DNS'e (77.88.8.8) yönlendirilir. Bu davranış [profil tablosunda](#hangi-profili-seçmeliyim)
-belirtilmiştir ve "Windows ayarı" profilleriyle kapatılabilir.
+| Katkıcılar ve gözden geçirenler (Committers and reviewers) | [laloyapayzeka](https://github.com/laloyapayzeka) |
+| Onaylayıcılar (Approvers) | [laloyapayzeka](https://github.com/laloyapayzeka) |
 
 ## Teşekkür ve lisans
 
-- **[GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI)**: ValdikSS (asıl proje)
-- **[GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey)**: cagritaskn (Türkiye uyarlaması ve
-  profiller). Komut dosyalarıyla kullanım ve macOS için [orijinal README](GOODBYEDPI.md)'ye bakın.
-  Projeyi desteklemek isterseniz: [GitHub Sponsor](https://github.com/sponsors/cagritaskn) · [Patreon](https://www.patreon.com/cagritaskn/membership)
-- **[WinDivert](https://github.com/basil00/WinDivert)**: basil00
-- Arayüz yazı tipi **[Geist](https://vercel.com/font)**: OFL lisanslı (`gui/Assets/Fonts/OFL.txt`)
+- **[GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI):** ValdikSS (asıl proje)
+- **[GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey):** cagritaskn (Türkiye uyarlaması ve profiller; komut dosyaları ve macOS için [GOODBYEDPI.md](GOODBYEDPI.md)). Destek: [GitHub Sponsor](https://github.com/sponsors/cagritaskn) · [Patreon](https://www.patreon.com/cagritaskn/membership)
+- **[WinDivert](https://github.com/basil00/WinDivert):** basil00
+- **[Geist](https://vercel.com/font):** arayüz yazı tipi, OFL lisanslı (`gui/Assets/Fonts/OFL.txt`)
 
-GoodbyeDPI kaynak kodu [Apache 2.0](LICENSE) lisanslıdır. Paketteki diğer bileşenlerin lisansları
-`gui/engine/goodbyedpi/licenses/` klasöründedir.
+GoodbyeDPI kaynak kodu [Apache 2.0](LICENSE) lisanslıdır. Paketteki diğer bileşenlerin lisansları `gui/engine/goodbyedpi/licenses/` klasöründedir.
 
 > [!IMPORTANT]
-> **Yasal uyarı:** Bu uygulamanın kullanımından doğan her türlü yasal sorumluluk kullanan kişiye aittir. Uygulama
-> eğitim ve araştırma amacıyla geliştirilmiştir. Kullanıp kullanmamak kullanıcının kendi seçimidir.
+> **Yasal uyarı:** Bu uygulamanın kullanımından doğan her türlü yasal sorumluluk kullanan kişiye aittir. Uygulama eğitim ve araştırma amacıyla geliştirilmiştir. Kullanıp kullanmamak kullanıcının kendi seçimidir.
