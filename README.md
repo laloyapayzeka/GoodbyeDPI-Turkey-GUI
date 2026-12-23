@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe"><strong>GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe indir</strong></a><br>
+  <a href="https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.2-Setup.exe"><strong>GoodbyeDPI-Turkey-GUI-v1.2-Setup.exe indir</strong></a><br>
   <sub>Windows 10 (1903+) veya Windows 11 (64/32 bit), yönetici hesabı ve .NET Framework 4.8 gerekir (bu Windows sürümlerinde hazır gelir; yoksa kurulum indirme sayfasına yönlendirir).</sub>
 </p>
 
@@ -59,23 +59,23 @@ Siteler yavaş açılıyor ya da hiç açılmıyorsa TTL içermeyen **Alternatif
 
 - **Yandex DNS (otomatik):** DNS sorguları GoodbyeDPI tarafından Yandex DNS'e (IPv4 `77.88.8.8`, IPv6 `2a02:6b8::feed:0ff`, port `1253`) yönlendirilir; ayrıca DNS ayarı gerekmez.
 - **Windows ayarı (Alternatif 1, 2, 6):** Windows ağ ayarlarından DNS'i kendiniz belirleyin (örneğin Yandex `77.88.8.8 / 77.88.8.1` veya Cloudflare `1.1.1.1 / 1.0.0.1`).
-- Profiller, orijinal projedeki `service_install_dnsredir_turkey*.cmd` betikleriyle birebir aynı parametreleri kullanır. Farklı parametrelerle daha önce kurulmuş bir hizmet varsa hazır profillerden hiçbiri seçili görünmez.
+- Profiller, orijinal projedeki `service_install_dnsredir_turkey*.cmd` betikleriyle birebir aynı parametreleri kullanır. Farklı parametrelerle daha önce kurulmuş bir hizmet varsa hazır profillerden hiçbiri seçili görünmez, listenin altında **Özel profil** yazar.
 
 ## Güvenlik ve doğrulama
 
 > [!WARNING]
-> **v1.0 geri çekildi:** `v1.0` paketindeki 64 bit `goodbyedpi.exe` dosyasının virüslü olduğu tespit edildi. `v1.0` kurduysanız hemen `v1.1` sürümünü kurun ve sisteminizde tam antivirüs taraması yapın.
+> **v1.0 geri çekildi:** `v1.0` paketindeki 64 bit `goodbyedpi.exe` dosyasının virüslü olduğu tespit edildi. `v1.0` kurduysanız hemen `v1.2` sürümünü kurun ve sisteminizde tam antivirüs taraması yapın.
 
 Kurulum dosyası şu an dijital olarak imzalı **değildir**; bu nedenle Windows SmartScreen uyarısı çıkabilir. Artık derleme süreci paketteki motor dosyalarının SHA-256 değerlerini denetler. Kurulumu çalıştırmadan önce indirdiğiniz dosyanın özetini kontrol edin:
 
 ```powershell
-Get-FileHash .\GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe -Algorithm SHA256
+Get-FileHash .\GoodbyeDPI-Turkey-GUI-v1.2-Setup.exe -Algorithm SHA256
 ```
 
-Beklenen `v1.1` SHA-256 değeri:
+Beklenen `v1.2` SHA-256 değeri:
 
 ```text
-8bfb46c6b3e204889d79ac79350f5801ff49da386e4969a13803bc251e11fe03
+664f6dc6066b9e3d31e77214953518950bc00032b5a5ff4d52db1920b84eba1e
 ```
 
 **Yönetici ve SYSTEM yetkisi neden gerekli?** `GoodbyeDPI` Windows hizmeti ve `WinDivert` çekirdek sürücüsü ağ paketlerini işlemek için `SYSTEM` yetkisiyle çalışır. Hizmeti kurmak, başlatmak ve değiştirmek yönetici izni ister.
@@ -115,7 +115,7 @@ Genellikle Superonline fiber hatlarda görülür. Alternatif profilleri sırayla
 <details>
 <summary><b>Daha önce .cmd dosyalarıyla hizmet kurmuştum</b></summary>
 
-Program mevcut `GoodbyeDPI` hizmetini tanır (standart dışındaki parametrelerde hazır profillerden hiçbiri seçili görünmez) ve hizmet yolunu kendi kopyasına yönlendirir. Yeni yol, hizmetin bir sonraki başlatmasında geçerli olur; eski ZIP klasörünü ancak hizmeti kapatıp yeniden başlattıktan (veya profil değiştirdikten) sonra silebilirsiniz.
+Program mevcut `GoodbyeDPI` hizmetini tanır (standart dışındaki parametrelerde hazır profillerden hiçbiri seçili görünmez, listenin altında **Özel profil** yazar) ve hizmet yolunu kendi kopyasına yönlendirir. Yeni yol, hizmetin bir sonraki başlatmasında geçerli olur; eski ZIP klasörünü ancak hizmeti kapatıp yeniden başlattıktan (veya profil değiştirdikten) sonra silebilirsiniz.
 </details>
 
 <details>
