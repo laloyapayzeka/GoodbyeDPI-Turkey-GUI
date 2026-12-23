@@ -4,3 +4,6 @@ obj/
 .vs/
 dist/
 installer/Output/
+
+# Kök .gitignore'daki *.exe kuralı engine altındaki dosyaları gizlemesin
+!engine/**/*.exe

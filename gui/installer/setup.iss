@@ -15,9 +15,9 @@ AppId={{6B0F3C1E-6A57-4E0B-9C3E-2D6F1B7A9E41}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} v{#AppVersion}
-AppPublisher=arnoldgodsx
-AppPublisherURL=https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI
-AppSupportURL=https://github.com/cagritaskn/GoodbyeDPI-Turkey
+AppPublisher=laloyapayzeka
+AppPublisherURL=https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI
+AppSupportURL=https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/issues
 VersionInfoVersion={#AppVersion}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
@@ -67,8 +67,8 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/f /im {#AppExe}"; Flags: runhidden
 Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""GoodbyeDPI-Turkey GUI Autostart"" /f"; Flags: runhidden; RunOnceId: "DelAutostartTask"
 Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""GoodbyeDPI-Turkey GUI"" /f"; Flags: runhidden; RunOnceId: "DelShowTask"
 Filename: "{sys}\sc.exe"; Parameters: "stop {#SvcName}"; Flags: runhidden; RunOnceId: "StopSvc"
-Filename: "{sys}\sc.exe"; Parameters: "delete {#SvcName}"; Flags: runhidden; RunOnceId: "DelSvc"
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im goodbyedpi.exe"; Flags: runhidden; RunOnceId: "KillEngine"
+Filename: "{sys}\sc.exe"; Parameters: "delete {#SvcName}"; Flags: runhidden; RunOnceId: "DelSvc"
 Filename: "{sys}\sc.exe"; Parameters: "stop WinDivert"; Flags: runhidden; RunOnceId: "StopWinDivert"
 Filename: "{sys}\sc.exe"; Parameters: "delete WinDivert"; Flags: runhidden; RunOnceId: "DelWinDivert"
 
@@ -99,11 +99,18 @@ begin
     Result := -1;
 end;
 
+function ServiceStateIs(const State: String): Boolean;
+begin
+  Result := Run('cmd.exe', '/d /c ""' + ExpandConstant('{sys}\sc.exe') + '" query {#SvcName} | "' +
+                ExpandConstant('{sys}\find.exe') + '" "' + State + '""') = 0;
+end;
+
 // Güncellemede dosyalar kilitli olmasın: arayüzü ve GoodbyeDPI'ı durdur, sonra geri aç.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  WaitStep: Integer;
 begin
-  SvcWasRunning := Run('cmd.exe', '/d /c ""' + ExpandConstant('{sys}\sc.exe') + '" query {#SvcName} | "' +
-                       ExpandConstant('{sys}\find.exe') + '" "RUNNING""') = 0;
+  SvcWasRunning := ServiceStateIs('RUNNING');
   Run('taskkill.exe', '/f /im {#AppExe}');
   // Arayüzün kendi "Windows ile başlat" görevi artık yok; önceki sürümlerden kalanı sil.
   Run('schtasks.exe', '/delete /tn "GoodbyeDPI-Turkey GUI Autostart" /f');
@@ -117,14 +124,25 @@ begin
   if SvcWasRunning then
   begin
     Run('sc.exe', 'stop {#SvcName}');
-    Sleep(2000);
+    for WaitStep := 0 to 30 do
+    begin
+      if ServiceStateIs('STOPPED') then
+        Break;
+      if WaitStep < 30 then
+        Sleep(500);
+    end;
   end;
   Run('taskkill.exe', '/f /im goodbyedpi.exe');
+  // Sürücü .sys dosyasını kilitlemesin diye durdurulur; başka programlar için silinmez.
+  Run('sc.exe', 'stop WinDivert');
   Result := '';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssPostInstall) and SvcWasRunning then
-    Run('sc.exe', 'start {#SvcName}');
+  begin
+    if (Run('sc.exe', 'start {#SvcName}') <> 0) and (not WizardSilent) then
+      MsgBox('GoodbyeDPI hizmeti yeniden başlatılamadı. Uygulamayı açıp hizmeti yeniden başlatabilirsiniz.', mbInformation, MB_OK);
+  end;
 end;

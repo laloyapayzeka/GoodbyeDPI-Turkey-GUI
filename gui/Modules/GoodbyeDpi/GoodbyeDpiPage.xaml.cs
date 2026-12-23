@@ -1,5 +1,8 @@
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Hub.Modules.GoodbyeDpi;
 
@@ -22,7 +25,12 @@ public partial class GoodbyeDpiPage : UserControl
                 Content = p.Name,
                 ToolTip = p.Hint,
             };
-            row.Click += (_, _) => _m.SetProfile(p);
+            AutomationProperties.SetHelpText(row, p.Hint);
+            row.Click += (_, _) =>
+            {
+                if (_m.Busy) { SyncProfiles(); return; }
+                _m.SetProfile(p);
+            };
             ProfileList.Children.Add(row);
             _rows.Add((p, row));
         }
@@ -43,15 +51,66 @@ public partial class GoodbyeDpiPage : UserControl
             AutoSwitch.IsChecked = _m.AutoStart;
         }
         // Soluklaştırmak yerine sadece tıklamaya kapatılır.
-        MainSwitch.IsHitTestVisible = AutoSwitch.IsHitTestVisible = ProfileList.IsHitTestVisible = !_m.Busy;
+        MainSwitch.IsHitTestVisible = AutoRow.IsHitTestVisible = ProfileList.IsHitTestVisible = !_m.Busy;
 
-        // Elle ayarlanmış parametrelerde hiçbir satır seçili görünmez.
-        foreach (var (p, row) in _rows) row.IsChecked = p.Args == _m.Profile.Args;
+        SyncProfiles();
 
-        ErrorText.Text = _m.Error;
-        ErrorText.Visibility = _m.Error is null ? Visibility.Collapsed : Visibility.Visible;
+        var error = _m.Error ?? "";
+        var errorChanged = ErrorText.Text != error;
+        ErrorText.Text = error;
+        ErrorText.Visibility = string.IsNullOrEmpty(_m.Error) ? Visibility.Collapsed : Visibility.Visible;
+        if (errorChanged && error.Length > 0 && AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+            UIElementAutomationPeer.CreatePeerForElement(ErrorText)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
-    void OnMainToggle(object sender, RoutedEventArgs e) => _m.SetActive(MainSwitch.IsChecked == true);
-    void OnAutoToggle(object sender, RoutedEventArgs e) => _m.SetAutoStart(AutoSwitch.IsChecked == true);
+    void SyncProfiles()
+    {
+        // Elle ayarlanmış parametrelerde hiçbir satır seçili görünmez.
+        var matched = false;
+        foreach (var (p, row) in _rows)
+        {
+            var isMatch = p.Args == _m.Profile.Args;
+            row.IsChecked = isMatch;
+            if (isMatch) matched = true;
+        }
+
+        if (!matched && !string.IsNullOrWhiteSpace(_m.Profile.Args))
+        {
+            var text = $"Özel profil: {_m.Profile.Args}";
+            CustomProfileText.Text = text;
+            CustomProfileText.ToolTip = text;
+            CustomProfileText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            CustomProfileText.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        // Meşgulken Space/Enter ile anahtar veya profil tetiklenmesini engeller.
+        if (_m.Busy && e.Key is Key.Space or Key.Enter)
+            e.Handled = true;
+        base.OnPreviewKeyDown(e);
+    }
+
+    void OnMainToggle(object sender, RoutedEventArgs e)
+    {
+        if (_m.Busy) { MainSwitch.IsChecked = _m.Active; return; }
+        _m.SetActive(MainSwitch.IsChecked == true);
+    }
+
+    void OnAutoToggle(object sender, RoutedEventArgs e)
+    {
+        if (_m.Busy) { AutoSwitch.IsChecked = _m.AutoStart; return; }
+        _m.SetAutoStart(AutoSwitch.IsChecked == true);
+    }
+
+    void OnAutoLabelClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_m.Busy) return;
+        AutoSwitch.IsChecked = AutoSwitch.IsChecked != true;
+        _m.SetAutoStart(AutoSwitch.IsChecked == true);
+    }
 }

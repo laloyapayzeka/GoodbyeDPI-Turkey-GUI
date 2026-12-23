@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security;
 using System.Security.Principal;
 using System.Text;
+using Hub.Modules.GoodbyeDpi;
 
 namespace Hub;
 
@@ -16,7 +17,13 @@ static class Elevation
     const string ShowTask = "GoodbyeDPI-Turkey GUI";
 
     static string Schtasks => Path.Combine(Environment.SystemDirectory, "schtasks.exe");
-    static readonly string Exe = Process.GetCurrentProcess().MainModule!.FileName;
+    static readonly string Exe = GetCurrentExe();
+
+    static string GetCurrentExe()
+    {
+        using var p = Process.GetCurrentProcess();
+        return p.MainModule!.FileName;
+    }
 
     public static bool IsAdmin =>
         new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
@@ -31,16 +38,32 @@ static class Elevation
     /// <summary>Görev henüz yoksa (ilk açılış) tek seferlik UAC ile yönetici olarak yeniden başlar.</summary>
     public static void RelaunchElevated(string args)
     {
-        try { Process.Start(new ProcessStartInfo(Exe, args) { UseShellExecute = true, Verb = "runas" }); }
+        try { using var _ = Process.Start(new ProcessStartInfo(Exe, args) { UseShellExecute = true, Verb = "runas" }); }
         catch (Win32Exception) { } // kullanıcı UAC'yi reddetti
+    }
+
+    /// <summary>Uygulama klasörü, dosyaları ve motor dosyaları yalnızca yönetici tarafından değiştirilebiliyorsa true.</summary>
+    public static bool InstallIsSafe() => Acl.AdminOnly(InstallPaths());
+
+    static IEnumerable<string> InstallPaths()
+    {
+        var dir = AppContext.BaseDirectory.TrimEnd('\\');
+        if (dir.Length == 2 && dir[1] == ':') dir += "\\";
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (seen.Add(dir)) yield return dir;
+        if (seen.Add(Exe)) yield return Exe;
+        foreach (var f in Directory.GetFiles(AppContext.BaseDirectory))
+            if (seen.Add(f)) yield return f;
+        foreach (var p in Svc.EngineFiles())
+            if (seen.Add(p)) yield return p;
     }
 
     /// <summary>Yönetici kopyada her açılışta: görevi bu exe'nin güncel yoluna göre yeniler.</summary>
     public static void RegisterTask()
     {
-        // Görev exe'yi UAC sormadan yönetici olarak açar; exe'yi başkası değiştirebiliyorsa
+        // Görev exe'yi UAC sormadan yönetici olarak açar; kurulum dosyalarını başkası değiştirebiliyorsa
         // kurma, varsa eskisini de sil (UAC her açılışta sorar).
-        if (Acl.AdminOnly([AppContext.BaseDirectory.TrimEnd('\\'), Exe])) Register(ShowTask, "--show");
+        if (InstallIsSafe()) Register(ShowTask, "--show");
         else try { Proc.Run(Schtasks, $"/delete /tn \"{ShowTask}\" /f"); } catch { }
     }
 
@@ -75,9 +98,9 @@ static class Elevation
             </Task>
             """;
 
-        // %TEMP% kullanıcının yükseltilmemiş süreçlerince de yazılabilir. Dosya schtasks okuyana kadar
-        // değiştirilemesin diye yazma/silme paylaşımı olmadan açık tutulur ve içeriği doğrulanır.
-        var tmp = Path.Combine(Path.GetTempPath(), $"goodbyedpi-gui-task-{Guid.NewGuid():N}.xml");
+        // İzinleri az önce doğrulanan uygulama klasörüne yazılır; yönetici olmayanlar değiştiremez.
+        // Ek önlem olarak dosya schtasks okuyana kadar yazma/silme paylaşımı olmadan açık tutulur ve doğrulanır.
+        var tmp = Path.Combine(AppContext.BaseDirectory, $"goodbyedpi-gui-task-{Guid.NewGuid():N}.xml");
         var bytes = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(xml)).ToArray();
         try
         {

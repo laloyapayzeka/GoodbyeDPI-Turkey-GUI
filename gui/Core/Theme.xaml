@@ -12,14 +12,27 @@
     <SolidColorBrush x:Key="Faint" Color="#46464B"/>
     <SolidColorBrush x:Key="Line" Color="#16FFFFFF"/>
     <SolidColorBrush x:Key="LineStrong" Color="#28FFFFFF"/>
+    <SolidColorBrush x:Key="ControlBorder" Color="#626267"/>
     <SolidColorBrush x:Key="Hover" Color="#0AFFFFFF"/>
     <SolidColorBrush x:Key="Selected" Color="#10FFFFFF"/>
-    <SolidColorBrush x:Key="Track" Color="#1CFFFFFF"/>
+    <SolidColorBrush x:Key="Track" Color="#626267"/>
     <SolidColorBrush x:Key="Ink" Color="#09090A"/>
     <SolidColorBrush x:Key="Ok" Color="#4ADE80"/>
     <SolidColorBrush x:Key="Danger" Color="#FF5C4D"/>
 
     <QuinticEase x:Key="EaseOut" EasingMode="EaseOut"/>
+
+    <!-- Klavye odak halkası: yalnızca klavye gezinmesinde görünür -->
+    <Style x:Key="FocusRing">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" CornerRadius="10" BorderBrush="{StaticResource Text}" BorderThickness="1.5"
+                            SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- ============================================================ Metin -->
     <Style x:Key="Label" TargetType="TextBlock">
@@ -57,7 +70,7 @@
     <!-- ============================================================ Anahtar -->
     <Style x:Key="Switch" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -108,12 +121,12 @@
 
     <Style x:Key="PowerSwitch" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid x:Name="Root" Width="128" Height="64" Background="Transparent">
-                        <Border CornerRadius="32" BorderBrush="{StaticResource LineStrong}" BorderThickness="1"/>
+                        <Border CornerRadius="32" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1"/>
                         <Border x:Name="On" CornerRadius="32" Background="{StaticResource Text}" Opacity="0"/>
                         <Grid Width="52" Height="52" HorizontalAlignment="Left" Margin="6,0,0,0">
                             <Grid.RenderTransform>
@@ -170,7 +183,7 @@
         <Setter Property="Height" Value="50"/>
         <Setter Property="Padding" Value="28,0"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -204,7 +217,7 @@
         <Setter Property="Height" Value="50"/>
         <Setter Property="Padding" Value="28,0"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -231,7 +244,7 @@
     <!-- Tıklanabilir satır -->
     <Style x:Key="RowButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Foreground" Value="{StaticResource Text}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
@@ -254,7 +267,7 @@
     <Style x:Key="WinButton" TargetType="Button">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="32"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -276,13 +289,14 @@
     <!-- ============================================================ Kenar çubuğu öğesi -->
     <!-- ListBoxItem tıklamada önce odak alır; odaklanamazsa seçim değişmez. Bu yüzden Focusable açık kalmalı. -->
     <Style x:Key="NavItem" TargetType="ListBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Margin" Value="12,1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="B" Background="Transparent" CornerRadius="10" Margin="12,1" Padding="14,0">
+                    <Border x:Name="B" Background="Transparent" CornerRadius="10" Padding="14,0">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -303,7 +317,7 @@
     <!-- ============================================================ Seçenek satırı (GoodbyeDPI profili) -->
     <Style x:Key="OptionRow" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -317,7 +331,7 @@
                             </Grid.ColumnDefinitions>
                             <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="14"/>
                             <Grid Grid.Column="1" Width="10" Height="10" VerticalAlignment="Center">
-                                <Ellipse Stroke="{StaticResource LineStrong}" StrokeThickness="1"/>
+                                <Ellipse Stroke="{StaticResource ControlBorder}" StrokeThickness="1"/>
                                 <Ellipse x:Name="Dot" Fill="{StaticResource Text}" Opacity="0"/>
                             </Grid>
                         </Grid>

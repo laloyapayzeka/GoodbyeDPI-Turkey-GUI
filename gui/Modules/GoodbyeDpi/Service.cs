@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.ServiceProcess;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
@@ -42,7 +43,7 @@ static class Svc
     public static string EnginePath => Path.Combine(EngineDir, "goodbyedpi.exe");
 
     /// <summary>Hizmetin (SYSTEM olarak) yükleyeceği klasörler ve dosyalar.</summary>
-    static IEnumerable<string> EngineFiles()
+    internal static IEnumerable<string> EngineFiles()
     {
         var dir = AppContext.BaseDirectory.TrimEnd('\\');
         yield return dir;
@@ -77,6 +78,13 @@ static class Svc
             var q = s.IndexOf('"', 1);
             return q < 0 ? (s.Trim('"'), "") : (s.Substring(1, q - 1), s.Substring(q + 1).Trim());
         }
+        // Tırnaksız yollarda boşluklu klasör adları olabileceğinden ".exe" sınırından ayır.
+        for (var i = 0; (i = s.IndexOf(".exe", i, StringComparison.OrdinalIgnoreCase)) >= 0; i += 4)
+        {
+            var end = i + 4;
+            if (end == s.Length || char.IsWhiteSpace(s[end]))
+                return (s.Substring(0, end), s.Substring(end).Trim());
+        }
         var sp = s.IndexOf(' ');
         return sp < 0 ? (s, "") : (s.Substring(0, sp), s.Substring(sp + 1).Trim());
     }
@@ -96,18 +104,44 @@ static class Svc
 
     static Process[] Engines() => Process.GetProcessesByName("goodbyedpi");
 
+    static bool AnyEngineRunning()
+    {
+        var procs = Engines();
+        try { return procs.Length > 0; }
+        finally { foreach (var p in procs) p.Dispose(); }
+    }
+
     // Hizmet ya da elle başlatılmış bir goodbyedpi.exe çalışıyor mu?
-    public static bool IsActive() => ServiceRunning() || Engines().Length > 0;
+    public static bool IsActive() => ServiceRunning() || AnyEngineRunning();
 
     static void KillEngines()
     {
-        foreach (var p in Engines())
+        Process[] procs;
+        try { procs = Engines(); }
+        catch { return; }
+        foreach (var p in procs)
         {
-            try { p.Kill(); p.WaitForExit(3000); } catch { }
+            using (p)
+            {
+                try { p.Kill(); p.WaitForExit(3000); } catch { }
+            }
         }
     }
 
-    static string Quote(string s) => "\"" + s.Replace("\"", "\\\"") + "\"";
+    static string Quote(string s)
+    {
+        var sb = new StringBuilder(s.Length + 2).Append('"');
+        var bs = 0;
+        foreach (var c in s)
+        {
+            if (c == '\\') { bs++; continue; }
+            if (c == '"') { sb.Append('\\', bs * 2 + 1).Append('"'); bs = 0; continue; }
+            if (bs > 0) { sb.Append('\\', bs); bs = 0; }
+            sb.Append(c);
+        }
+        if (bs > 0) sb.Append('\\', bs * 2);
+        return sb.Append('"').ToString();
+    }
 
     static void Sc(string args)
     {
@@ -153,40 +187,69 @@ static class Svc
     {
         using (var sc = new ServiceController(Name))
         {
-            if (sc.Status == ServiceControllerStatus.Running) return;
-            KillEngines(); // elle açılmış kopyalar hizmetle çakışır
-            if (sc.Status == ServiceControllerStatus.StopPending)
-                sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
+            var waitingStop = false;
             try
             {
-                sc.Start();
-                sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(15));
+                var st = sc.Status;
+                if (st == ServiceControllerStatus.Running) return;
+                if (st == ServiceControllerStatus.StartPending)
+                {
+                    sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(15));
+                }
+                else
+                {
+                    if (st == ServiceControllerStatus.StopPending)
+                    {
+                        waitingStop = true;
+                        sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
+                        waitingStop = false;
+                    }
+                    KillEngines(); // elle açılmış kopyalar hizmetle çakışır
+                    sc.Start();
+                    sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(15));
+                }
             }
             catch (InvalidOperationException ex) { throw new Exception("Hizmet başlatılamadı: " + (ex.InnerException ?? ex).Message); }
-            catch (System.ServiceProcess.TimeoutException) { throw new Exception("Hizmet zamanında başlamadı."); }
+            catch (System.ServiceProcess.TimeoutException)
+            {
+                throw new Exception(waitingStop ? "Hizmet zamanında durmadı." : "Hizmet zamanında başlamadı.");
+            }
         }
         Thread.Sleep(1200);
         if (!ServiceRunning())
             throw new Exception("GoodbyeDPI açıldı ama hemen kapandı. Başka bir profil deneyin.");
     }
 
+    static bool IsStoppedOrMissing(ServiceController sc)
+    {
+        try { sc.Refresh(); return sc.Status == ServiceControllerStatus.Stopped; }
+        catch (InvalidOperationException) { return true; }
+    }
+
     public static void Stop()
     {
-        if (Exists())
+        try
         {
             using var sc = new ServiceController(Name);
-            var st = sc.Status;
-            if (st != ServiceControllerStatus.Stopped)
+            ServiceControllerStatus st;
+            try { st = sc.Status; }
+            catch (InvalidOperationException) { return; }
+            if (st == ServiceControllerStatus.Stopped) return;
+            try
             {
-                try
-                {
-                    if (st != ServiceControllerStatus.StopPending) sc.Stop();
-                    sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
-                }
-                catch (InvalidOperationException ex) { throw new Exception("Hizmet durdurulamadı: " + (ex.InnerException ?? ex).Message); }
-                catch (System.ServiceProcess.TimeoutException) { }
+                if (st != ServiceControllerStatus.StopPending) sc.Stop();
+                sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
             }
+            catch (InvalidOperationException ex)
+            {
+                if (IsStoppedOrMissing(sc)) return;
+                throw new Exception("Hizmet durdurulamadı: " + (ex.InnerException ?? ex).Message);
+            }
+            catch (System.ServiceProcess.TimeoutException) { }
         }
-        KillEngines();
+        finally
+        {
+            KillEngines();
+        }
     }
 }
