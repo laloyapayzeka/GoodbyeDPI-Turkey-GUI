@@ -1,68 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="baslik aciklama">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="baslik aciklama">
   <title id="baslik">GoodbyeDPI paket bölme animasyonu</title>
-  <desc id="aciklama">goodbyedpi yazılı tek parça paket ortadaki denetim kapısında kırmızı uyarıyla geri döner; ardından good ve byedpi olarak ikiye ayrılıp aralıklı geçer, sağda yeniden birleşir ve yeşil nokta yanar.</desc>
+  <desc id="aciklama">goodbyedpi yazılı tek parça paket ortadaki denetim kapısında görevlinin uyarısıyla kırmızıya dönüp geri döner; ardından good ve byedpi olarak ikiye ayrılıp kapıdan ayrı ayrı geçer, sağda yeniden birleşir ve yeşil nokta yanar.</desc>
   <style>
     /*
-      12 saniyelik dongu zamanlamasi (1s = 8.333%):
+      12 saniyelik dongu zamanlamasi (1s = 8.333%, 1% = 0.12s):
       0.00s - 4.00s (0% - 33.33%):
-        0% - 3%      (0.00s - 0.36s): Tek parca goodbyedpi kapsulu soldan girer.
-        3% - 16.5%   (0.36s - 1.98s): Kapsul ortadaki denetim kapisina (x=600) ulasir.
-        16.5% - 24%  (1.98s - 2.88s): Kapi paketi okur, kirmiziya (#FF5C4D) doner.
-        18.5% - 29%  (2.22s - 3.48s): Paket geri seker ve soner.
-        30%          (3.60s):         Kapi yeniden sakin hale doner.
+        0% - 3%       (0.00s - 0.36s): Tek parca goodbyedpi kapsulu soldan girer (cx=210).
+        3% - 14%      (0.36s - 1.68s): Kapsul kapi onune (cx=388, sag kenar 588) ulasir.
+        8% - 18.4%    (0.96s - 2.21s): Gorevli okur: "goodbyedpi?" (tam opak 0.96s).
+        18.5% - 27.5% (2.22s - 3.30s): Kapi ve kapsul kirmiziya (#D9362A) doner.
+        18.6% - 29.6% (2.23s - 3.55s): Gorevli kirmizi uyarir: "olmaz." (tam opak 1.01s).
+        19.5% - 30%   (2.34s - 3.60s): Paket geri seker (cx=240) ve soner.
+        31%           (3.72s):         Kapi yeniden sakin hale doner.
       4.00s - 10.00s (33.33% - 83.33%):
-        33.33% - 41% (4.00s - 4.92s): Paket yeniden soldan gelip kapidan once (x=310) duraklar.
-        41% - 47%    (4.92s - 5.64s): good ve byedpi parcalarina ayrilir; cerceveler cakismadan belirir.
-        47% - 55%    (5.64s - 6.60s): byedpi kapidan gecer; kapi sakin kalir.
-        55% - 63%    (6.60s - 7.56s): good aralikli olarak kapidan gecer; kapi sakin kalir.
-        63% - 75%    (7.56s - 9.00s): Parcalar sagda (x=900) yan yana gelip goodbyedpi olarak birlesir.
-        77% - 81%    (9.24s - 9.72s): Birlesik kapsulde yesil (#4ADE80) nokta yanar.
+        33.33% - 41%  (4.00s - 4.92s): Paket yeniden soldan gelip kapidan once (cx=300) duraklar.
+        41% - 47%     (4.92s - 5.64s): good (cx=136) ve byedpi (cx=422) parcalarina ayrilir.
+        47% - 59%     (5.64s - 7.08s): byedpi kapidan gecer (53% x=600); kapi sakin kalir.
+        47.5% - 57.9% (5.70s - 6.95s): Gorevli onaylar: "byedpi? geç." (tam opak 0.96s).
+        55% - 70%     (6.60s - 8.40s): good aralikli olarak kapidan gecer (63.5% x=600).
+        58.5% - 68.9% (7.02s - 8.27s): Gorevli onaylar: "good? geç." (tam opak 0.96s).
+        70% - 75%     (8.40s - 9.00s): Parcalar sagda (cx=900) yan yana gelip goodbyedpi olur.
+        77% - 81%     (9.24s - 9.72s): Birlesik kapsulde yesil (#16A34A) nokta yanar.
       10.00s - 12.00s (83.33% - 100%):
-        81% - 91%    (9.72s - 10.92s): Birlesik ad ve yesil nokta sabit durur.
-        91% - 98%    (10.92s - 11.76s): Yumusakca soner.
-        98% - 100%   (11.76s - 12.00s): Bos bekleme; son kare ilk kareyle aynidir.
+        78% - 96.5%   (9.36s - 11.58s): Gorevli fark eder: "...bir dakika." (tam opak 1.38s).
+        81% - 91%     (9.72s - 10.92s): Birlesik paket ve yesil nokta sabit durur.
+        91% - 98%     (10.92s - 11.76s): Yumusakca soner.
+        98% - 100%    (11.76s - 12.00s): Bos bekleme; son kare ilk kareyle aynidir.
     */
 
     .pill {
       fill: none;
       stroke: #09090A;
-      stroke-width: 1.5;
+      stroke-width: 3;
     }
 
     .label {
       fill: #09090A;
       font-family: ui-monospace, Consolas, monospace;
-      font-size: 27px;
-      font-weight: 400;
+      font-size: 50px;
+      font-weight: 600;
       text-anchor: middle;
+    }
+
+    .speech {
+      fill: #09090A;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 600;
+      text-anchor: middle;
+      opacity: 0;
+    }
+
+    .speech-1 {
+      animation: speech-1-anim 12s linear infinite;
+    }
+
+    .speech-2 {
+      fill: #D9362A;
+      animation: speech-2-anim 12s linear infinite;
+    }
+
+    .speech-3 {
+      animation: speech-3-anim 12s linear infinite;
+    }
+
+    .speech-4 {
+      animation: speech-4-anim 12s linear infinite;
+    }
+
+    .speech-5 {
+      animation: speech-5-anim 12s linear infinite;
     }
 
     .gate-line,
     .gate-tick {
       fill: none;
       stroke: #09090A;
-      stroke-width: 1.5;
+      stroke-width: 3;
       stroke-linecap: round;
       animation: gate-state 12s linear infinite;
-    }
-
-    .gate-dot {
-      fill: #09090A;
-      animation: gate-dot-state 12s linear infinite;
     }
 
     .gate-scan {
       fill: none;
       stroke: #09090A;
-      stroke-width: 1.5;
+      stroke-width: 5;
       stroke-linecap: round;
       animation: gate-scan-move 12s ease-in-out infinite;
     }
 
     .gate-alert {
       fill: none;
-      stroke: #FF5C4D;
-      stroke-width: 1.5;
+      stroke: #D9362A;
+      stroke-width: 5;
       stroke-linecap: round;
       animation: gate-alert-anim 12s linear infinite;
     }
@@ -104,69 +134,94 @@
     }
 
     .green-dot {
-      fill: #4ADE80;
+      fill: #16A34A;
       transform-origin: 0 0;
       animation: green-dot-anim 12s linear infinite;
     }
 
     .green-halo {
       fill: none;
-      stroke: #4ADE80;
-      stroke-width: 1.5;
+      stroke: #16A34A;
+      stroke-width: 3;
       transform-origin: 0 0;
       animation: green-halo-anim 12s linear infinite;
     }
 
-    @keyframes gate-state {
-      0%, 16% { stroke: #09090A; opacity: 0.24; }
-      17.5%, 24% { stroke: #FF5C4D; opacity: 0.92; }
-      30%, 100% { stroke: #09090A; opacity: 0.24; }
+    @keyframes speech-1-anim {
+      0%, 8% { opacity: 0; animation-timing-function: ease-out; }
+      9.2%, 17.2% { opacity: 1; animation-timing-function: ease-in; }
+      18.4%, 100% { opacity: 0; }
     }
 
-    @keyframes gate-dot-state {
-      0%, 16% { fill: #09090A; opacity: 0.32; }
-      17.5%, 24% { fill: #FF5C4D; opacity: 1; }
-      30%, 100% { fill: #09090A; opacity: 0.32; }
+    @keyframes speech-2-anim {
+      0%, 18.6% { opacity: 0; animation-timing-function: ease-out; }
+      19.6%, 28% { opacity: 1; animation-timing-function: ease-in; }
+      29.6%, 100% { opacity: 0; }
+    }
+
+    @keyframes speech-3-anim {
+      0%, 47.5% { opacity: 0; animation-timing-function: ease-out; }
+      48.7%, 56.7% { opacity: 1; animation-timing-function: ease-in; }
+      57.9%, 100% { opacity: 0; }
+    }
+
+    @keyframes speech-4-anim {
+      0%, 58.5% { opacity: 0; animation-timing-function: ease-out; }
+      59.7%, 67.7% { opacity: 1; animation-timing-function: ease-in; }
+      68.9%, 100% { opacity: 0; }
+    }
+
+    @keyframes speech-5-anim {
+      0%, 78% { opacity: 0; animation-timing-function: ease-out; }
+      79.5%, 91% { opacity: 1; animation-timing-function: ease-in-out; }
+      96.5%, 100% { opacity: 0; }
+    }
+
+    @keyframes gate-state {
+      0%, 18.2% { stroke: #09090A; opacity: 0.45; }
+      19.5%, 27.5% { stroke: #D9362A; opacity: 0.95; }
+      31%, 100% { stroke: #09090A; opacity: 0.45; }
     }
 
     @keyframes gate-scan-move {
-      0% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
-      16% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
-      17.5% { transform: translateY(210px); stroke: #FF5C4D; opacity: 1; }
-      24% { transform: translateY(210px); stroke: #FF5C4D; opacity: 1; }
-      30% { transform: translateY(298px); stroke: #09090A; opacity: 0.55; }
-      44% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
-      55% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
-      59% { transform: translateY(276px); stroke: #09090A; opacity: 0.55; }
-      63% { transform: translateY(210px); stroke: #09090A; opacity: 0.72; }
-      77% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
-      89% { transform: translateY(298px); stroke: #09090A; opacity: 0.55; }
-      100% { transform: translateY(118px); stroke: #09090A; opacity: 0.55; }
+      0% { transform: translateY(130px); stroke: #09090A; opacity: 0.8; }
+      14% { transform: translateY(215px); stroke: #09090A; opacity: 0.95; }
+      18.5% { transform: translateY(215px); stroke: #09090A; opacity: 0.95; }
+      19.5% { transform: translateY(215px); stroke: #D9362A; opacity: 1; }
+      27.5% { transform: translateY(215px); stroke: #D9362A; opacity: 1; }
+      31% { transform: translateY(300px); stroke: #09090A; opacity: 0.8; }
+      44% { transform: translateY(130px); stroke: #09090A; opacity: 0.8; }
+      53% { transform: translateY(215px); stroke: #09090A; opacity: 0.95; }
+      58% { transform: translateY(275px); stroke: #09090A; opacity: 0.8; }
+      63.5% { transform: translateY(215px); stroke: #09090A; opacity: 0.95; }
+      76% { transform: translateY(130px); stroke: #09090A; opacity: 0.8; }
+      89% { transform: translateY(300px); stroke: #09090A; opacity: 0.8; }
+      100% { transform: translateY(130px); stroke: #09090A; opacity: 0.8; }
     }
 
     @keyframes gate-alert-anim {
-      0%, 16.2% { opacity: 0; }
-      17.5% { opacity: 1; }
-      23.5% { opacity: 0.85; }
-      28%, 100% { opacity: 0; }
+      0%, 18.2% { opacity: 0; }
+      19.5% { opacity: 1; }
+      27.5% { opacity: 0.9; }
+      30.5%, 100% { opacity: 0; }
     }
 
     @keyframes whole-move {
-      0% { transform: translateX(130px); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
-      16.5% { transform: translateX(484px); animation-timing-function: linear; }
-      18.5% { transform: translateX(484px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-      29% { transform: translateX(276px); animation-timing-function: step-end; }
-      33.33% { transform: translateX(130px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      41% { transform: translateX(310px); animation-timing-function: step-end; }
-      45%, 100% { transform: translateX(130px); }
+      0% { transform: translateX(210px); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+      14% { transform: translateX(388px); animation-timing-function: linear; }
+      19.5% { transform: translateX(388px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      30% { transform: translateX(240px); animation-timing-function: step-end; }
+      33.33% { transform: translateX(210px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      41% { transform: translateX(300px); animation-timing-function: step-end; }
+      45%, 100% { transform: translateX(210px); }
     }
 
     @keyframes whole-pill-anim {
       0% { opacity: 0; stroke: #09090A; }
-      3%, 16% { opacity: 1; stroke: #09090A; }
-      17.5% { opacity: 1; stroke: #FF5C4D; }
-      24% { opacity: 0.85; stroke: #FF5C4D; }
-      29% { opacity: 0; stroke: #FF5C4D; }
+      3%, 18.2% { opacity: 1; stroke: #09090A; }
+      19.5% { opacity: 1; stroke: #D9362A; }
+      26% { opacity: 0.85; stroke: #D9362A; }
+      30% { opacity: 0; stroke: #D9362A; }
       33.33% { opacity: 0; stroke: #09090A; }
       36%, 41% { opacity: 1; stroke: #09090A; }
       44%, 100% { opacity: 0; stroke: #09090A; }
@@ -174,35 +229,35 @@
 
     @keyframes whole-text-anim {
       0% { opacity: 0; }
-      3%, 23% { opacity: 1; }
-      29%, 33.33% { opacity: 0; }
+      3%, 24% { opacity: 1; }
+      30%, 33.33% { opacity: 0; }
       36% { opacity: 1; }
       40.9% { opacity: 1; animation-timing-function: step-end; }
       41%, 100% { opacity: 0; }
     }
 
     @keyframes good-move {
-      0%, 41% { transform: translateX(262px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      44% { transform: translateX(224px); animation-timing-function: ease-out; }
-      47% { transform: translateX(214px); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-      55% { transform: translateX(340px); animation-timing-function: linear; }
-      63% { transform: translateX(600px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      70% { transform: translateX(792px); animation-timing-function: linear; }
-      71.5% { transform: translateX(795px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      75% { transform: translateX(836px); animation-timing-function: step-end; }
-      76%, 100% { transform: translateX(262px); }
+      0%, 41% { transform: translateX(213px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      44.5% { transform: translateX(146px); animation-timing-function: ease-out; }
+      47% { transform: translateX(136px); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
+      55% { transform: translateX(300px); animation-timing-function: linear; }
+      63.5% { transform: translateX(600px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      70% { transform: translateX(762px); animation-timing-function: linear; }
+      71.5% { transform: translateX(765px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      75% { transform: translateX(786px); animation-timing-function: step-end; }
+      76%, 100% { transform: translateX(213px); }
     }
 
     @keyframes byedpi-move {
-      0%, 41% { transform: translateX(342px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      44% { transform: translateX(386px); animation-timing-function: ease-out; }
-      47% { transform: translateX(406px); animation-timing-function: cubic-bezier(0.35, 0, 0.9, 1); }
-      55% { transform: translateX(600px); animation-timing-function: linear; }
-      63% { transform: translateX(850px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-      70% { transform: translateX(958px); animation-timing-function: linear; }
-      71.5% { transform: translateX(955px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-      75% { transform: translateX(916px); animation-timing-function: step-end; }
-      76%, 100% { transform: translateX(342px); }
+      0%, 41% { transform: translateX(358px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      44.5% { transform: translateX(412px); animation-timing-function: ease-out; }
+      47% { transform: translateX(422px); animation-timing-function: cubic-bezier(0.35, 0, 0.85, 1); }
+      53% { transform: translateX(600px); animation-timing-function: linear; }
+      59% { transform: translateX(840px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      70% { transform: translateX(1020px); animation-timing-function: linear; }
+      71.5% { transform: translateX(1017px); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+      75% { transform: translateX(931px); animation-timing-function: step-end; }
+      76%, 100% { transform: translateX(358px); }
     }
 
     @keyframes piece-pill-anim {
@@ -241,7 +296,7 @@
     @keyframes green-halo-anim {
       0%, 77.5% { opacity: 0; transform: scale(1); animation-timing-function: ease-out; }
       79.5% { opacity: 0.45; transform: scale(1.4); animation-timing-function: ease-out; }
-      85% { opacity: 0; transform: scale(2.4); animation-timing-function: step-end; }
+      85% { opacity: 0; transform: scale(2.2); animation-timing-function: step-end; }
       100% { opacity: 0; transform: scale(1); }
     }
 
@@ -254,7 +309,8 @@
       .piece-pill,
       .piece-text,
       .gate-alert,
-      .green-halo {
+      .green-halo,
+      .speech {
         animation: none;
         opacity: 0;
       }
@@ -263,20 +319,14 @@
       .gate-tick {
         animation: none;
         stroke: #09090A;
-        opacity: 0.24;
-      }
-
-      .gate-dot {
-        animation: none;
-        fill: #09090A;
-        opacity: 0.32;
+        opacity: 0.45;
       }
 
       .gate-scan {
         animation: none;
         stroke: #09090A;
-        opacity: 0.55;
-        transform: translateY(210px);
+        opacity: 0.8;
+        transform: translateY(215px);
       }
 
       .merged-pill,
@@ -294,36 +344,40 @@
   </style>
 
   <g transform="translate(600, 0)">
-    <circle class="gate-dot" cx="0" cy="54" r="3" />
-    <line class="gate-tick" x1="-8" y1="72" x2="8" y2="72" />
-    <line class="gate-line" x1="0" y1="72" x2="0" y2="348" />
-    <line class="gate-tick" x1="-8" y1="348" x2="8" y2="348" />
-    <line class="gate-scan" x1="0" y1="-26" x2="0" y2="26" />
-    <line class="gate-alert" x1="0" y1="178" x2="0" y2="242" />
+    <text class="speech speech-1" x="0" y="58">goodbyedpi?</text>
+    <text class="speech speech-2" x="0" y="58">olmaz.</text>
+    <text class="speech speech-3" x="0" y="58">byedpi? geç.</text>
+    <text class="speech speech-4" x="0" y="58">good? geç.</text>
+    <text class="speech speech-5" x="0" y="58">...bir dakika.</text>
+    <line class="gate-tick" x1="-12" y1="96" x2="12" y2="96" />
+    <line class="gate-line" x1="0" y1="96" x2="0" y2="334" />
+    <line class="gate-tick" x1="-12" y1="334" x2="12" y2="334" />
+    <line class="gate-scan" x1="0" y1="-30" x2="0" y2="30" />
+    <line class="gate-alert" x1="0" y1="169" x2="0" y2="261" />
   </g>
 
-  <g transform="translate(0, 210)">
+  <g transform="translate(0, 215)">
     <g class="whole-group">
-      <rect class="pill whole-pill" x="-116" y="-32" width="232" height="64" rx="32" />
-      <text class="label whole-text" x="0" y="7" textLength="160" lengthAdjust="spacing">goodbyedpi</text>
+      <rect class="pill whole-pill" x="-200" y="-46" width="400" height="92" rx="46" />
+      <text class="label whole-text" x="0" y="13" textLength="290" lengthAdjust="spacingAndGlyphs">goodbyedpi</text>
     </g>
 
     <g class="good-group">
-      <rect class="pill piece-pill" x="-68" y="-32" width="136" height="64" rx="32" />
-      <text class="label piece-text" x="0" y="7" textLength="64" lengthAdjust="spacing">good</text>
+      <rect class="pill piece-pill" x="-98" y="-46" width="196" height="92" rx="46" />
+      <text class="label piece-text" x="0" y="13" textLength="116" lengthAdjust="spacingAndGlyphs">good</text>
     </g>
 
     <g class="byedpi-group">
-      <rect class="pill piece-pill" x="-84" y="-32" width="168" height="64" rx="32" />
-      <text class="label piece-text" x="0" y="7" textLength="96" lengthAdjust="spacing">byedpi</text>
+      <rect class="pill piece-pill" x="-127" y="-46" width="254" height="92" rx="46" />
+      <text class="label piece-text" x="0" y="13" textLength="174" lengthAdjust="spacingAndGlyphs">byedpi</text>
     </g>
 
     <g transform="translate(900, 0)">
-      <rect class="pill merged-pill" x="-134" y="-32" width="268" height="64" rx="32" />
-      <text class="label merged-text" x="-16" y="7" textLength="160" lengthAdjust="spacing">goodbyedpi</text>
-      <g transform="translate(102, 0)">
-        <circle class="green-halo" cx="0" cy="0" r="5.5" />
-        <circle class="green-dot" cx="0" cy="0" r="5.5" />
+      <rect class="pill merged-pill" x="-225" y="-46" width="450" height="92" rx="46" />
+      <text class="label merged-text" x="-27" y="13" textLength="290" lengthAdjust="spacingAndGlyphs">goodbyedpi</text>
+      <g transform="translate(165, 0)">
+        <circle class="green-halo" cx="0" cy="0" r="10" />
+        <circle class="green-dot" cx="0" cy="0" r="10" />
       </g>
     </g>
   </g>
