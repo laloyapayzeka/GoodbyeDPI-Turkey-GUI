@@ -12,8 +12,8 @@ yavaşlatmadan** girmenizi sağlar. Orijinal sürümde hizmeti kurmak, profil de
 `.cmd` dosyalarını yönetici olarak çalıştırmak gerekir. Bu sürümde aynı işleri sade bir pencereden yaparsınız.
 
 <p align="center">
-  <a href="https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.0-Setup.exe">
-    <b>⬇ Kurulum dosyasını indir (v1.0)</b>
+  <a href="https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe">
+    <b>⬇ Kurulum dosyasını indir (v1.1)</b>
   </a>
 </p>
 
@@ -47,7 +47,7 @@ yavaşlatmadan** girmenizi sağlar. Orijinal sürümde hizmeti kurmak, profil de
 
 ## Kurulum
 
-1. **[GoodbyeDPI-Turkey-GUI-v1.0-Setup.exe](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.0-Setup.exe)** dosyasını indirin.
+1. **[GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.1-Setup.exe)** dosyasını indirin.
 2. Dosyayı çalıştırın ve kurulum sihirbazındaki adımları izleyin.
    - Program `C:\Program Files\GoodbyeDPI-Turkey` klasörüne kurulur.
    - Masaüstüne ve Başlat menüsüne **GoodbyeDPI-Turkey** kısayolu eklenir.
