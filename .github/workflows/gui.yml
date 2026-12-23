@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  APP_VERSION: '1.1'
+  APP_VERSION: '1.2'
 
 jobs:
   build:
@@ -163,12 +163,31 @@ jobs:
             Write-Host "dist --check-install çıkış kodu: $($distCheck.ExitCode)"
           }
 
+          pwsh -NoProfile -File tools\ui-test.ps1 -Exe $installedExe
+          if ($LASTEXITCODE -ne 0) {
+            throw "UI testi başarısız, çıkış kodu: $LASTEXITCODE"
+          }
+
           $p2 = Start-Process -FilePath $setupExe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($p2.ExitCode -ne 0) {
             throw "İkinci kurulum (güncelleme yolu) başarısız, çıkış kodu: $($p2.ExitCode)"
           }
           if (-not (Test-Path $installedExe)) { throw "Güncelleme sonrası arayüz bulunamadı: $installedExe" }
           if (-not (Test-Path $installedEngine)) { throw "Güncelleme sonrası motor bulunamadı: $installedEngine" }
+
+          $upgradeDeadline = (Get-Date).AddSeconds(30)
+          $upgradeSvc = $null
+          while ((Get-Date) -lt $upgradeDeadline) {
+            $upgradeSvc = Get-Service -Name 'GoodbyeDPI' -ErrorAction SilentlyContinue
+            if ($upgradeSvc -and $upgradeSvc.Status -eq 'Running') { break }
+            Start-Sleep -Milliseconds 500
+          }
+          if (-not $upgradeSvc -or $upgradeSvc.Status -ne 'Running') {
+            $upgradeSvc = Get-Service -Name 'GoodbyeDPI' -ErrorAction SilentlyContinue
+          }
+          if (-not $upgradeSvc -or $upgradeSvc.Status -ne 'Running') {
+            throw "Güncelleme sonrası GoodbyeDPI hizmeti 30 sn içinde Running olmadı (durum: $($upgradeSvc.Status))"
+          }
 
           $uninstaller = Join-Path $installDir 'unins000.exe'
           if (-not (Test-Path $uninstaller)) { throw "Kaldırıcı bulunamadı: $uninstaller" }
@@ -185,11 +204,35 @@ jobs:
             throw "Kaldırma sonrası arayüz dosyası 30 sn içinde silinmedi: $installedExe"
           }
 
+          $svcDelDeadline = (Get-Date).AddSeconds(30)
+          while ((Get-Service -Name 'GoodbyeDPI' -ErrorAction SilentlyContinue) -and ((Get-Date) -lt $svcDelDeadline)) {
+            Start-Sleep -Milliseconds 500
+          }
           if (Get-Service -Name 'GoodbyeDPI' -ErrorAction SilentlyContinue) {
-            throw 'Kaldırma sonrası GoodbyeDPI hizmeti hâlâ mevcut'
+            throw 'Kaldırma sonrası GoodbyeDPI hizmeti 30 sn içinde silinmedi'
+          }
+
+          if (Get-Process -Name 'goodbyedpi' -ErrorAction SilentlyContinue) {
+            throw 'Kaldırma sonrası goodbyedpi süreci hâlâ çalışıyor'
           }
 
           $PSNativeCommandUseErrorActionPreference = $false
+          $wdDeadline = (Get-Date).AddSeconds(30)
+          $wdCode = 0
+          while ((Get-Date) -lt $wdDeadline) {
+            sc.exe query WinDivert *> $null
+            $wdCode = $LASTEXITCODE
+            if ($wdCode -eq 1060) { break }
+            Start-Sleep -Milliseconds 500
+          }
+          if ($wdCode -ne 1060) {
+            sc.exe query WinDivert *> $null
+            $wdCode = $LASTEXITCODE
+          }
+          if ($wdCode -ne 1060) {
+            throw "Kaldırma sonrası WinDivert hizmeti 30 sn içinde silinmedi (sc.exe çıkış kodu: $wdCode)"
+          }
+
           schtasks /query /tn "GoodbyeDPI-Turkey GUI" *> $null
           if ($LASTEXITCODE -eq 0) {
             throw 'Kaldırma sonrası "GoodbyeDPI-Turkey GUI" zamanlanmış görevi hâlâ mevcut'
