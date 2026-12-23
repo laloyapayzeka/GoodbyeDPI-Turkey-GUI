@@ -1,0 +1,91 @@
+name: Hata bildirimi
+description: Arayüzde veya kurulumda karşılaştığınız bir hatayı bildirin.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lütfen alanları mümkün olduğunca eksiksiz doldurun. Paylaştığınız metinlerde ve ekran görüntülerinde IP adresiniz, kullanıcı adınız veya kişisel bilgilerinizin yer almadığından emin olun.
+
+        Belirli bir siteye erişim veya profil parametreleriyle ilgili sorunlar arayüzden değil üst projeden kaynaklanır; bunlar için [cagritaskn/GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey/issues) deposunu kullanabilirsiniz.
+
+  - type: input
+    id: program_surumu
+    attributes:
+      label: Program sürümü
+      placeholder: Örn. v1.1
+    validations:
+      required: true
+
+  - type: input
+    id: windows_surumu
+    attributes:
+      label: Windows sürümü
+      placeholder: Örn. Windows 11 23H2 (64 bit)
+    validations:
+      required: true
+
+  - type: input
+    id: internet_saglayicisi
+    attributes:
+      label: İnternet sağlayıcısı
+      placeholder: Örn. Türk Telekom, Superonline, TurkNet
+    validations:
+      required: true
+
+  - type: dropdown
+    id: secili_profil
+    attributes:
+      label: Seçili profil
+      options:
+        - Standart
+        - Alternatif 1
+        - Alternatif 2
+        - Alternatif 3
+        - Alternatif 4
+        - Alternatif 5
+        - Alternatif 6
+    validations:
+      required: true
+
+  - type: input
+    id: denenen_profiller
+    attributes:
+      label: Denenen diğer profiller
+      description: Sorunu çözmek için denediğiniz başka profiller varsa yazın.
+      placeholder: Örn. Standart, Alternatif 2, Alternatif 4
+    validations:
+      required: false
+
+  - type: input
+    id: cakisan_yazilim
+    attributes:
+      label: Kaspersky, VPN veya Cloudflare WARP kullanıyor musunuz?
+      placeholder: Örn. Hayır / Kaspersky kurulu / WARP açık / VPN kullanıyorum
+    validations:
+      required: true
+
+  - type: textarea
+    id: ne_oldu
+    attributes:
+      label: Ne oldu?
+      description: Hangi adımları izlediğinizi, ne beklediğinizi ve bunun yerine ne olduğunu kısaca anlatın.
+    validations:
+      required: true
+
+  - type: textarea
+    id: kirmizi_hata
+    attributes:
+      label: Kırmızı hata yazısı
+      description: Arayüzde kırmızı renkli bir hata mesajı göründüyse metni aynen buraya yapıştırın.
+    validations:
+      required: false
+
+  - type: textarea
+    id: ekran_goruntusu
+    attributes:
+      label: Ekran görüntüsü
+      description: Varsa ekran görüntüsünü bu alana sürükleyip bırakın. Kişisel bilgi ve IP adresi içermemesine dikkat edin.
+    validations:
+      required: false
