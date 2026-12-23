@@ -21,6 +21,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Geliştirme için: --check-install  kurulum klasörü ve motor dosyalarının ACL güvenliğini denetler.
+        if (e.Args.Contains("--check-install"))
+        {
+            Shutdown(Elevation.InstallIsSafe() ? 0 : 3);
+            return;
+        }
+
         // Geliştirme için: --snapshot <klasör>  her sayfayı PNG olarak kaydeder (yönetici gerekmez).
         var snap = Array.IndexOf(e.Args, "--snapshot");
         if (snap >= 0 && snap + 1 < e.Args.Length)
@@ -49,11 +56,11 @@ public partial class App : Application
         }
 
         _mutex = new Mutex(true, MutexName, out var first);
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        var signal = _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         if (!first)
         {
             // Zaten açık: penceresini öne getir ve çık.
-            _showSignal.Set();
+            signal.Set();
             Shutdown();
             return;
         }
@@ -67,7 +74,15 @@ public partial class App : Application
 
         new Thread(() =>
         {
-            while (_showSignal.WaitOne()) Dispatcher.Invoke(ShowWindow);
+            try
+            {
+                while (!Dispatcher.HasShutdownStarted && signal.WaitOne())
+                {
+                    if (Dispatcher.HasShutdownStarted) break;
+                    Dispatcher.BeginInvoke(ShowWindow);
+                }
+            }
+            catch { }
         }) { IsBackground = true }.Start();
 
         ShowWindow();
@@ -75,6 +90,7 @@ public partial class App : Application
 
     void ShowWindow()
     {
+        if (Dispatcher.HasShutdownStarted) return;
         if (_window == null) MainWindow = _window = new MainWindow();
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;

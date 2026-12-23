@@ -1,73 +1,90 @@
 # GoodbyeDPI-Turkey GUI: geliştirici notları
 
-[GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey) için Windows arayüzü:
-`.cmd` dosyalarıyla uğraşmadan hizmeti açıp kapatır, profil seçer, Windows ile başlatmayı ayarlar.
-Profiller `windows\service_install_dnsredir_turkey*.cmd` betikleriyle birebir aynı parametreleri kullanır.
+[GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey) için Windows arayüzü: `.cmd` dosyalarıyla uğraşmadan hizmeti açıp kapatır, profil seçer ve Windows ile başlatmayı ayarlar. Profiller `windows\service_install_dnsredir_turkey*.cmd` betikleriyle birebir aynı parametreleri kullanır.
 
-## Kurulum (v1.0)
-
-**[GoodbyeDPI-Turkey-GUI-v1.0-Setup.exe](https://github.com/arnoldgodsx/GoodbyeDPI-Turkey-GUI/releases/latest/download/GoodbyeDPI-Turkey-GUI-v1.0-Setup.exe)** dosyasını indirip çalıştırın.
-Program `C:\Program Files\GoodbyeDPI-Turkey` klasörüne kurulur, masaüstüne ve Başlat menüsüne kısayol eklenir;
-ek bir şey kurmanız gerekmez. Kaldırmak için Ayarlar → Uygulamalar → GoodbyeDPI-Turkey (hizmet ve görevler de silinir).
+Son kullanıcı indirme bağlantısı, kurulum, SHA-256 doğrulaması ve profil listesi için ana [README.md](../README.md) dosyasına bakın.
 
 ## Arayüz
 
-Uygulamaları tek pencerede toplayan panel yapısındadır. Koyu, siyah-beyaz arayüz:
-solda uygulamalar, sağda seçilen uygulamanın sayfası. Bildirim alanında simgesi yoktur;
-pencere kapatılınca program da kapanır (GoodbyeDPI hizmeti etkilenmez).
+Uygulamaları tek pencerede toplayan modüler panel yapısındadır. Koyu, siyah-beyaz bir arayüz kullanır; solda kenar çubuğu her zaman görünür, şu an yalnızca `GoodbyeDPI` modülü vardır. Bildirim alanında simgesi yoktur; pencere kapatılınca arayüz kapanır, `GoodbyeDPI` Windows hizmeti çalışmaya devam eder.
 
-| Uygulama        | Ne yapar |
-|-----------------|----------|
-| GoodbyeDPI      | `GoodbyeDPI` Windows hizmetini açar/kapatır, profil ve otomatik başlatma |
+| Modül | Ne yapar |
+|---|---|
+| GoodbyeDPI | `GoodbyeDPI` Windows hizmetini açar/kapatır, profil ve otomatik başlatmayı yönetir |
 
 ## Yetki ve açılış
 
-Arayüz yönetici olarak çalışır (GoodbyeDPI hizmeti için). Her açılışta UAC sormamak için
-Görev Zamanlayıcı'da tetikleyicisiz bir `GoodbyeDPI-Turkey GUI` görevi kullanır.
-Kısayol normal yetkiyle `GoodbyeDPI-Turkey-GUI.exe`'yi açar, o da görevi tetikleyip çıkar.
-v1.0'daki eski `Hub` görevleri ve önceki sürümün `GoodbyeDPI-Turkey GUI Autostart` görevi güncellemede kurulum tarafından kaldırılır.
+Arayüz yönetici olarak çalışır (`GoodbyeDPI` hizmeti için). Her açılışta UAC sormamak için Görev Zamanlayıcı'da tetikleyicisiz bir `GoodbyeDPI-Turkey GUI` görevi kullanır (`Core\Elevation.cs`). Kısayol normal yetkiyle `GoodbyeDPI-Turkey-GUI.exe`'yi açar; program bu görevi tetikleyip yönetici kopyayı başlatır.
+
+Yönetici kopya her açılışta `Core\Acl.cs` (`Acl.AdminOnly`) denetiminden geçerse görevi güncel yoluna göre yeniler; klasör yönetici dışına yazılabilir durumdaysa görevi kurmaz, varsa siler ve UAC her açılışta sorulur. Güncellemede kurulum betiği (`installer\setup.iss`) önceki sürümden kalan `GoodbyeDPI-Turkey GUI Autostart` görevini, kurulum klasöründe eski v1.0 `Hub.exe` bulunuyorsa eski `Hub` görevlerini de kaldırır.
 
 ## Klasör yapısı
 
-```
-App.xaml(.cs)        açılış, tek kopya, modül listesi
-MainWindow.xaml      pencere: kenar çubuğu + sayfa alanı
-Core\Theme.xaml      ortak renkler ve stiller (anahtar, kart, düğme, menü…)
-Core\                IModule, ikon üretici, halka, komut çalıştırıcı, yetki/görevler
-Modules\<Ad>\        her uygulama kendi klasöründe
-engine\goodbyedpi\   orijinal GoodbyeDPI paketi (exe'nin yanına kopyalanır)
-tools\               make-icon.ps1, install.ps1 (geliştirme kurulumu)
-installer\setup.iss  kurulum exe'si (Inno Setup)
-dist\                derleme çıktısı (GoodbyeDPI-Turkey-GUI.exe, repoda tutulmaz)
+```text
+GoodbyeDPI-Turkey-GUI.csproj  proje tanımı (.NET Framework 4.8, WPF)
+app.manifest                  uygulama bildirimi
+App.xaml(.cs)                 açılış, tek kopya, modül listesi
+MainWindow.xaml               pencere: kenar çubuğu + sayfa alanı
+Assets\Fonts\                 Geist yazı tipi ve OFL lisansı
+Core\Theme.xaml               ortak renkler ve stiller (anahtar, kart, düğme, menü…)
+Core\Acl.cs                   klasör ve dosya yetki denetimi (AdminOnly)
+Core\Elevation.cs             UAC ve Görev Zamanlayıcı yönetimi
+Core\Polyfills.cs             .NET Framework 4.8 uyumluluk yardımcıları
+Core\                         IModule, ikon üretici, halka, komut çalıştırıcı
+Modules\<Ad>\                 her modül kendi klasöründe (ör. Modules\GoodbyeDpi\)
+engine\goodbyedpi\            üst projeden alınan GoodbyeDPI ikilileri ve lisansları
+tools\                        make-icon.ps1, install.ps1 (geliştirme kurulumu)
+installer\setup.iss           kurulum paketi betiği (Inno Setup 6)
+dist\                         derleme çıktısı (GoodbyeDPI-Turkey-GUI.exe, repoda tutulmaz)
 ```
 
 ## Yeni uygulama eklemek
 
-1. `Modules\Yeni\YeniModule.cs` içinde `IModule`'ü uygulayın (başlık, `Start`/`Stop`, `CreatePage`).
-2. `Modules\Yeni\YeniPage.xaml` sayfasını mevcut sayfalar gibi kurun: üstte `Title` + `Chip` durum kapsülü,
-   altında sadece işlevsel satırlar. Açılışta belirecek öğelere `hub:Motion.Reveal="True"` verin.
-   Renk sadece durum için (`Ok`, `Danger`); stiller `Core\Theme.xaml`'da.
-3. `App.xaml.cs` → `Modules = [ ..., new YeniModule() ];`
+1. `Modules\Yeni\YeniModule.cs` içinde `IModule` arayüzünü uygulayın (başlık, `Start`/`Stop`, `CreatePage`).
+2. `Modules\Yeni\YeniPage.xaml` sayfasını mevcut sayfalar gibi kurun: üstte `Title` + `Chip` durum kapsülü, altında yalnızca işlevsel satırlar. Açılışta belirecek öğelere `hub:Motion.Reveal="True"` verin. Renk yalnızca durum için (`Ok`, `Danger`); stiller `Core\Theme.xaml` dosyasındadır.
+3. `App.xaml.cs` içinde `Modules = [ ..., new YeniModule() ];` listesine ekleyin.
 
-Klavye: `Ctrl+1…9` sayfa seçer, `Esc` pencereyi kapatır.
+Klavye kısayolları: `Ctrl+1…9` sayfa seçer, `Esc` pencereyi kapatır.
 
 ## Derleme ve kurulum
 
-`gui\` klasöründe (.NET SDK gerekir; hedef .NET Framework 4.8, Windows'ta hazır gelir). Kurulum exe'si Actions → "Build GUI" → Run workflow ("release" işaretli)
-ile ya da `v*` etiketi push'lanınca derlenip Release'e eklenir; elle derlemek için publish'ten sonra
-`iscc installer\setup.iss` (Inno Setup 6). Geliştirme kurulumu için:
+**Gereksinimler:**
+- Windows 10 veya Windows 11 (WPF ve `net48` hedefi Windows üzerinde derlenir)
+- .NET 8 SDK veya üstü (CI .NET 10 kullanır; C# 12 sözdizimi için gerekir, hedef .NET Framework 4.8 çalışma zamanı Windows'ta hazır gelir)
+- Kurulum paketi için Inno Setup 6 (`iscc` komutunun `PATH`'te olması gerekir)
 
-```
+`gui\` klasöründe derleme ve kurulum paketi üretimi:
+
+```powershell
 dotnet publish GoodbyeDPI-Turkey-GUI.csproj -c Release -o dist
-powershell -ExecutionPolicy Bypass -File tools\install.ps1   # yönetici olarak
+iscc /DAppVersion=1.1 installer\setup.iss
 ```
 
-**Güvenlik kuralı:** GoodbyeDPI hizmeti SYSTEM olarak, arayüz de UAC'siz görevle yönetici olarak çalışır.
-Bu yüzden program, dosyaları yönetici olmayanların (ya da kendi hesabınızın yükseltilmemiş süreçlerinin)
-değiştirebildiği bir klasörden çalışıyorsa hizmeti kurmayı/değiştirmeyi reddeder ve UAC'siz açılış görevini
-kurmaz (`Core\Acl.cs`). `dist\` gibi kullanıcı klasörlerindeki kopyalar yalnızca arayüzü denemek içindir;
-hizmeti yönetmek için kurulum dosyasıyla Program Files'a kurun.
+Geliştirme kurulumu için (yönetici olarak):
 
-Tasarım kontrolü için yetki gerekmeden:
-- `dist\GoodbyeDPI-Turkey-GUI.exe --snapshot <klasör>` her sayfayı PNG kaydeder (hata olursa `error.txt`).
-- `dist\GoodbyeDPI-Turkey-GUI.exe --preview` pencereyi modülleri başlatmadan açar. Anahtarlar yine gerçek komut çalıştırır.
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\install.ps1
+```
+
+Kurulum paketi GitHub Actions üzerinden **Build GUI** iş akışıyla (`release` seçeneği işaretli olarak ya da `v*` etiketi push'lanınca) derlenip [Releases](https://github.com/laloyapayzeka/GoodbyeDPI-Turkey-GUI/releases) sayfasına eklenir.
+
+**Güvenlik kuralı:** `GoodbyeDPI` hizmeti `SYSTEM` olarak, arayüz de görevle yönetici olarak çalışır. Bu yüzden program, dosyaları yönetici olmayanların (ya da kendi hesabınızın yükseltilmemiş süreçlerinin) değiştirebildiği bir klasörden çalışıyorsa hizmeti kurmayı veya değiştirmeyi reddeder ve UAC'siz açılış görevini kurmaz (`Core\Acl.cs`). `dist\` gibi yazılabilir kullanıcı klasörlerindeki kopyalar yalnızca arayüzü denemek içindir; hizmeti yönetmek için kurulum dosyasıyla `Program Files` altına kurun.
+
+Yetki gerekmeden çalıştırılabilen komut satırı seçenekleri:
+- `dist\GoodbyeDPI-Turkey-GUI.exe --snapshot <klasör>` her sayfayı PNG olarak kaydeder (hata olursa `error.txt`).
+- `dist\GoodbyeDPI-Turkey-GUI.exe --preview` pencereyi yetki istemeden açar. Anahtarlar sahte değildir; mevcut hizmet üzerinde gerçek işlem dener (`dist\` gibi yazılabilir klasörden kurulum veya yapılandırma değişikliği `Core\Acl.cs` tarafından reddedilir).
+- `GoodbyeDPI-Turkey-GUI.exe --check-install` kurulum klasörünün izinlerini denetler; çıkış kodu `0` güvenli, `3` güvensiz anlamına gelir.
+
+## Sürüm çıkarma
+
+Yeni bir sürüm çıkarırken sürüm numarasını aşağıdaki yerlerde birlikte güncelleyin:
+
+1. `.github/workflows/gui.yml` içindeki `APP_VERSION` değeri
+2. `gui/installer/setup.iss` içindeki varsayılan `#define AppVersion` değeri
+3. `gui/GoodbyeDPI-Turkey-GUI.csproj` içindeki sürüm alanları
+4. `gui/app.manifest` içindeki sürüm değeri
+5. Kök [CHANGELOG.md](../CHANGELOG.md) dosyasına yeni sürüm notları
+
+Değişiklikleri birleştirip `v<sürüm>` etiketini push'layın (veya **Build GUI** iş akışını `release` seçeneğiyle çalıştırın). Aynı sürüm numarası ikinci kez yayınlanamaz; iş akışı durur. Derleme adımı motor dosyalarının SHA-256 değerlerini denetler, kurulum dosyasını üretir ve GitHub Releases sayfasına yükler.
+
+Yayınlanan kurulum dosyasının SHA-256 değerini hesaplayıp kök [README.md](../README.md) içindeki indirme bağlantısını ve [Güvenlik ve doğrulama](../README.md#güvenlik-ve-doğrulama) bölümündeki SHA-256 özetini güncelleyin.

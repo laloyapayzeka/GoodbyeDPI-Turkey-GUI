@@ -58,8 +58,8 @@ public partial class MainWindow : Window
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        // Ctrl+1…9 sayfa seçer, Esc kapatır.
-        if (e.Key == Key.Escape) { Close(); e.Handled = true; }
+        // Ctrl+1…9 sayfa seçer, tek başına Esc kapatır.
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Escape) { Close(); e.Handled = true; }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is >= Key.D1 and <= Key.D9 && e.Key - Key.D1 < PageCount)
         {
             SelectPage(e.Key - Key.D1);

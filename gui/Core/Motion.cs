@@ -33,7 +33,8 @@ public static class Motion
                 el.RenderTransform = t = new TranslateTransform();
             var delay = TimeSpan.FromTicks(Step.Ticks * i);
             t.BeginAnimation(TranslateTransform.YProperty, Hold(14, 0, delay));
-            el.BeginAnimation(UIElement.OpacityProperty, Hold(0, 1, delay));
+            if (!(bool)el.GetValue(PulsingProperty))
+                el.BeginAnimation(UIElement.OpacityProperty, Hold(0, 1, delay));
         }
     }
 
@@ -71,9 +72,15 @@ public static class Motion
 
     // ------------------------------------------------------------------ nabız
 
+    static readonly DependencyProperty PulsingProperty = DependencyProperty.RegisterAttached(
+        "Pulsing", typeof(bool), typeof(Motion), new PropertyMetadata(false));
+
     /// <summary>Öğenin saydamlığını yavaşça atar (ör. "çalışıyor" noktası); false durdurur.</summary>
     public static void Pulse(UIElement el, bool on)
     {
+        if ((bool)el.GetValue(PulsingProperty) == on) return;
+        el.SetValue(PulsingProperty, on);
+
         if (!on)
         {
             el.BeginAnimation(UIElement.OpacityProperty, null);

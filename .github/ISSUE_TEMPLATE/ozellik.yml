@@ -1,0 +1,33 @@
+name: Özellik isteği
+description: Arayüz için yeni bir özellik veya iyileştirme önerin.
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bu form yalnızca Windows arayüzü ve kurulum ile ilgili öneriler içindir. Paylaştığınız metinlerde ve ekran görüntülerinde IP adresiniz veya kişisel bilgilerinizin yer almadığından emin olun.
+
+  - type: textarea
+    id: ihtiyac
+    attributes:
+      label: İhtiyaç veya sorun
+      description: Önerdiğiniz değişiklik hangi ihtiyacı karşılıyor veya hangi zorluğu çözüyor?
+    validations:
+      required: true
+
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerilen çözüm
+      description: Özelliğin arayüzde nasıl görünmesini ve çalışmasını istersiniz?
+    validations:
+      required: true
+
+  - type: textarea
+    id: ek_bilgi
+    attributes:
+      label: Ek bilgi veya ekran görüntüsü
+      description: Varsa ek notlarınızı veya örnek görselleri buraya ekleyebilirsiniz.
+    validations:
+      required: false
